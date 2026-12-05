@@ -63,3 +63,36 @@ seen; nothing of E1-E8 below had been run.
   and C2-CTGAN exceeded C3-realpair on NSL-KDD (which triggers the pre-registered withdrawal of the fidelity claim,
   although CTGAN has a HIGHER MMD² than the cGAN); run B showed that every method degrades under the NSL-KDD <-> UNSW-NB15
   shift.
+
+---
+
+## Deviations from this plan (added on 2026-12-05, after all runs; the text above is unchanged from commit f537fec)
+
+**Experiments that were run and are reported** (ten seeds, `configs/fast.yaml`; numbers in `analysis/calc_round2.py`):
+
+* H1, CTGAN only. The family is C2-CTGAN versus C2-GAN, C3-realpair and C1b-noise, i.e. three comparisons per dataset
+  and metric instead of six. On UNSW-NB15, C2-CTGAN was run in its own session and is paired by seed with the ten-seed
+  runs of `results_archive/commit3` and `commit4` (Table 8 of the article), not with runs of the same session.
+* H5 (unseen attack subtypes, NSL-KDD) and H6 (cross-dataset transfer between NSL-KDD and UNSW-NB15), as planned.
+
+**Experiments not run or not completed** for lack of GPU time:
+
+* Not run: C2-DDPM with full labels (part of H1), the label-free generative views with full labels (part of H3, E2), the
+  CIC-IDS2017 experiments (E6, E8, and the CIC-IDS2017 directions of E7), the full-budget repetition (H7) and the
+  sensitivity grid (H8).
+* Not completed: the label-scarce protocol (H2, H3, H4; E3), which includes C2-DDPM runs. It was started on 2026-11-20
+  on a two-GPU RTX 4090 machine and stopped after 202 of 840 planned runs (at most four of ten seeds per cell). These
+  partial results are not used in the article.
+
+The partial results and the code for the experiments above are not part of this version of the repository. They remain in
+its git history (commit f537fec).
+
+**Analyses added after the plan.** On NSL-KDD, C2-CTGAN was also compared with the label-free methods C1 and SCARF of the
+same session (two comparisons, Holm-adjusted together), and the drop from in-domain to target Macro-F1 of every method was
+tested (Holm over the ten methods). These analyses are exploratory.
+
+**Outcome against the decision rules.** H1: on NSL-KDD C2-CTGAN exceeds C3-realpair (+0.040 Macro-F1, Holm-adjusted
+p < 0.001 / 0.012), so the claim "fidelity does not drive downstream results" is withdrawn as stated above; the article
+only claims that pooled MMD² does not track downstream results and reports that CTGAN has a higher MMD² but a much higher
+recall than the cGAN. On UNSW-NB15 C2-CTGAN is equivalent to C3-realpair (TOST p < 0.001). H5: the prediction is not
+supported (the gap is smaller, not larger, for the label-aware methods). H6: all methods degrade, as predicted.

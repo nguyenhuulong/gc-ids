@@ -1,4 +1,4 @@
-# Extra variants of the second revision round; it only adds variants (pass it in --config together with fast.yaml).
+# Extra variants (ten-seed comparisons, longer budget, cGAN without auxiliary classifier); it only adds variants (pass it in --config together with fast.yaml).
 #   S0-long / C2-GAN-long : longer training budget (manuscript Section 5.7)
 #   C2-GAN-noAux / GenQ-GAN-noAux : cGAN without the auxiliary classifier
 variants:

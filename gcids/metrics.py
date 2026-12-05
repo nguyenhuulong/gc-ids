@@ -57,12 +57,8 @@ def classification_metrics(y: np.ndarray, p: np.ndarray, proba: np.ndarray | Non
     }
     if proba is not None:
         y1 = np.eye(K)[y]
-        apk = {k: float(average_precision_score(y1[:, k], proba[:, k])) for k in range(K) if y1[:, k].sum() > 0}
-        out["macro_pr_auc"] = float(np.mean(list(apk.values())))
-        rk = [apk[k] for k in rare_ids if k in apk]
-        out["rare_pr_auc"] = float(np.mean(rk)) if rk else float("nan")
-        for k, v in apk.items():
-            out["per_class"][class_names[k]]["pr_auc"] = v
+        ap = [average_precision_score(y1[:, k], proba[:, k]) for k in range(K) if y1[:, k].sum() > 0]
+        out["macro_pr_auc"] = float(np.mean(ap))
     return out
 
 

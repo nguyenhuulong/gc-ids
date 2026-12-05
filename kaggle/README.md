@@ -21,6 +21,9 @@ Messages were translated to English; the logic is unchanged. Cells of commit 1 w
 | `commit3_run.py` | UNSW-NB15 main table, S1 on NSL-KDD, TabNet on UNSW-NB15 |
 | `commit4_run.py` | four extra seeds for the nine core variants, longer budget, C2-GAN-noAux on UNSW-NB15 |
 | `commit4_fig3.py` | Fig. 3 (real versus generated samples) |
+| `round2_setup.py` | setup of both round-2 notebooks; it carries the code as an embedded archive, identical to `gcids/`, `configs/`, `tests/` and `scripts/` of this version except for comments, and installs `ctgan==0.13.0` |
+| `round2_runA.py` | CTGAN on both datasets and the NSL-KDD shift evaluation (Sections 5.7 and 5.8) |
+| `round2_runB.py` | cross-dataset transfer between NSL-KDD and UNSW-NB15 (Section 5.8) |
 
 Note: in the original run of `commit4_run.py` the two Fig. 3 commands at the end of worker `w4` failed immediately (the Kaggle copy of the
 code predated `gcids/figures_gen.py`); they did not affect any other result. Fig. 3 was produced afterwards in a separate session

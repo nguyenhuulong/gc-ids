@@ -1,22 +1,19 @@
-"""Revision-round-2 analysis: implements the tests of PREREG.md (H1-H8) on every result available so far.
+"""Numbers of Sections 5.7 (CTGAN) and 5.8 (distribution shift): Tables 10, 11 and 12 and the statistics quoted in the text.
 
-    python analysis/calc_round2.py [--archive results_archive] [--runs runs/round2_4090] [--out runs/round2_4090/analysis]
+Usage (from the repository root):
+    python analysis/calc_round2.py results_archive analysis/outputs/numbers_round2.json
 
-Sources (later = higher priority when the same (dataset, seed, variant) exists twice):
-  round1   results_archive/commit1,3,4  - the manuscript's ten-seed core runs (fast budget, Kaggle T4)
-  kaggleA  results_archive/round2_kaggle_A - C2-CTGAN, NSL-KDD shift subsets (fast budget, Kaggle T4)
-  kaggleB  results_archive/round2_kaggle_B - cross-dataset NSL-KDD <-> UNSW-NB15 (fast budget, Kaggle T4)
-  r2_4090  <runs>/results/raw          - plans/round2_4090.yaml (E1-E8)
-Paired comparisons use the seeds both methods have IN THE SAME SOURCE when that source has >= 5 common seeds
-(same hardware and session); otherwise records are combined across sources (latest wins) and the pair is flagged
-"mixed". Means in the overview tables use latest-wins records. The script runs on partial results: families
-without data are listed as missing. Outputs: numbers_round2.json, report_round2.md, all_runs.csv.
+Inputs
+  results_archive/round2/raw/r2_nsl_*.jsonl   NSL-KDD session: C2-CTGAN, GenQ-CTGAN and the core methods, ten seeds
+                                              (also carries the KDDTest-21 / unseen-subtype evaluation of every run)
+  results_archive/round2/raw/r2_unsw_*.jsonl  UNSW-NB15: C2-CTGAN and GenQ-CTGAN, ten seeds
+  results_archive/round2/raw/r2_x_*.jsonl     cross-dataset transfer (binary, six shared features), ten seeds
+  results_archive/commit3/raw/unswnb15_s*.jsonl + commit4/raw/ext_unsw_*.jsonl
+                                              the ten-seed UNSW-NB15 runs of Table 8, paired with C2-CTGAN on UNSW-NB15
+The tests follow PREREG.md (paired t-test, exact Wilcoxon, 95 % bootstrap CI, Holm within each family, TOST +-0.02).
 """
-from __future__ import annotations
-
-import argparse
 import json
-import math
+import shutil
 import sys
 from pathlib import Path
 
@@ -25,429 +22,198 @@ import pandas as pd
 from scipy import stats as sps
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # repository root
-from gcids.stats import holm, paired_test                       # noqa: E402
+from gcids import stats as S  # noqa: E402
+from gcids.utils import read_jsonl  # noqa: E402
 
-MARGIN = 0.02            # TOST equivalence margin (Macro-F1), PREREG
-ALPHA = 0.05
-FRACS = ["0.01", "0.05", "0.2"]
-LF = ["C1", "C1b-noise", "SCARF", "G-DDPM-edit", "G-VAE-recon"]
-LA = ["SupCon", "C3-realpair", "C2-GAN"]
-CORE = ["S0", "C1", "C1b-noise", "SupCon", "C3-realpair", "SCARF", "C2-VAE", "C2-GAN", "GC-mask-GAN"]
-MAIN_DS = ["nslkdd", "unswnb15", "cicids2017"]
-METRICS = ["macro_f1", "rare_f1", "rare_recall", "macro_pr_auc", "g_mean", "mcc", "balanced_accuracy"]
+SP = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("results_archive")
+OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("analysis/outputs/numbers_round2.json")
+R2, C3, C4 = SP / "round2/raw", SP / "commit3/raw", SP / "commit4/raw"
+SEEDS = [42, 123, 456, 789, 1011, 2024, 2025, 3407, 7777, 31337]
+MARGIN = 0.02
 
 
-# ------------------------------------------------------------------------------------------------ loading
-def _read(p: Path):
-    with open(p) as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                try:
-                    yield json.loads(line)
-                except json.JSONDecodeError:
-                    continue      # a line cut by a kill: the run is redone by the queue
+def sub(name, files):
+    d = SP / "_work" / name
+    if d.exists():
+        shutil.rmtree(d)
+    (d / "raw").mkdir(parents=True)
+    for f in files:
+        shutil.copy(f, d / "raw" / Path(f).name)
+    return d
 
 
-def sources(archive: Path, runs: Path) -> list[tuple[str, list[Path]]]:
-    c = archive
-    r1 = [c / "commit1/raw/nslkdd_s0.jsonl", c / "commit1/raw/nslkdd_s1.jsonl", c / "commit3/raw/unswnb15_s0.jsonl",
-          c / "commit3/raw/unswnb15_s1.jsonl", c / "commit4/raw/ext_nsl_a.jsonl", c / "commit4/raw/ext_nsl_b.jsonl",
-          c / "commit4/raw/ext_unsw_a.jsonl", c / "commit4/raw/ext_unsw_b.jsonl"]
-    out = [("round1", [p for p in r1 if p.exists()])]
-    for name, d in (("kaggleA", c / "round2_kaggle_A/results/raw"), ("kaggleB", c / "round2_kaggle_B/results/raw"),
-                    ("r2_4090", runs / "results/raw")):
-        out.append((name, sorted(d.glob("*.jsonl")) if d.exists() else []))
-    return out
+def recs(files):
+    out = {}
+    for f in files:
+        for r in read_jsonl(f):
+            out[(r["dataset"], r["seed"], r["variant"])] = r       # last record wins, as in gcids.stats.load_results
+    return list(out.values())
 
 
-def flatten(r: dict, src: str) -> dict:
-    v = r["variant"]
-    base, _, mod = v.partition("@")
-    row = {"source": src, "dataset": r["dataset"], "seed": int(r["seed"]), "variant": v, "base": base,
-           "mod": ("@" + mod) if mod else "", "method": r.get("method"), "gpu": (r.get("hw") or {}).get("gpu"),
-           "wall_seconds": r.get("wall_seconds", np.nan)}
-    m = (r.get("metrics") or {}).get("mlp")
-    if m:
-        for k in METRICS:
-            row[k] = m.get(k, np.nan)
-    row["val_f1"] = (r.get("val_f1") or {}).get("mlp", np.nan)
-    row["silhouette"] = (r.get("embedding") or {}).get("silhouette", np.nan)
-    sh = r.get("shift") or {}
-    row["unseen_dr"] = (sh.get("unseen") or {}).get("detection_rate", np.nan)
-    row["seen_dr"] = (sh.get("seen") or {}).get("detection_rate", np.nan)
-    row["kdd21_macro_f1"] = (sh.get("kddtest21") or {}).get("macro_f1", np.nan)
-    row["indomain_macro_f1"] = ((r.get("extra_tests") or {}).get("in_domain") or {}).get("macro_f1", np.nan)
-    row["indomain_rare_f1"] = ((r.get("extra_tests") or {}).get("in_domain") or {}).get("rare_f1", np.nan)
-    g = (r.get("genq") or {}).get("overall")
-    if g:
-        for k in ("mmd2", "wasserstein", "precision", "recall", "density", "coverage", "c2st_auc", "memorisation"):
-            row["gq_" + k] = g.get(k, np.nan)
-    cost = r.get("cost") or {}
-    row["gen_train_seconds"] = (cost.get("generator_train") or {}).get("seconds", np.nan) if isinstance(cost.get("generator_train"), dict) else np.nan
-    row["labels_n"] = (r.get("labels") or {}).get("n_train_labelled", np.nan)
-    return row
+def vec(df, ds, v, m, seeds=SEEDS):
+    s = df[(df.dataset == ds) & (df.variant == v) & (df.probe == "mlp")].set_index("seed")[m]
+    return np.array([s[x] for x in seeds], float)
 
 
-def load_all(archive: Path, runs: Path) -> pd.DataFrame:
-    rows, order = [], {}
-    for i, (src, files) in enumerate(sources(archive, runs)):
-        order[src] = i
-        recs = {}
-        for f in files:
-            for r in _read(f):
-                if "dataset" in r and "variant" in r:
-                    recs[(r["dataset"], r["seed"], r["variant"])] = r       # last record wins within a source
-        rows += [flatten(r, src) for r in recs.values()]
-    df = pd.DataFrame(rows)
-    if len(df):
-        df["prio"] = df.source.map(order)
-    return df
-
-
-def latest(df: pd.DataFrame) -> pd.DataFrame:
-    return df.sort_values("prio").drop_duplicates(["dataset", "seed", "variant"], keep="last")
-
-
-# ------------------------------------------------------------------------------------------------ statistics
-def tost(d: np.ndarray, margin: float = MARGIN) -> float:
-    d = np.asarray(d, float)
-    if len(d) < 2:
-        return np.nan
-    if d.std(ddof=1) == 0:
-        return 0.0 if abs(d.mean()) < margin else 1.0
-    p_lo = sps.ttest_1samp(d, -margin, alternative="greater").pvalue
-    p_hi = sps.ttest_1samp(d, margin, alternative="less").pvalue
+def tost(d, margin=MARGIN):
+    """Two one-sided paired t-tests for |mean difference| < margin; returns the larger one-sided p."""
+    n, m, se = len(d), d.mean(), d.std(ddof=1) / np.sqrt(len(d))
+    p_lo = 1 - sps.t.cdf((m + margin) / se, n - 1)
+    p_hi = sps.t.cdf((m - margin) / se, n - 1)
     return float(max(p_lo, p_hi))
 
 
-def pair(df: pd.DataFrame, ds: str, A: str, B: str, metric: str = "macro_f1", min_same: int = 5) -> dict | None:
-    d = df[(df.dataset == ds) & df[metric].notna()] if metric in df else df.iloc[0:0]
-    a_all, b_all = d[d.variant == A], d[d.variant == B]
-    if a_all.empty or b_all.empty:
-        return None
-    best = None
-    for src in sorted(set(a_all.source) & set(b_all.source), key=lambda s: -a_all[a_all.source == s].prio.iloc[0]):
-        sa = a_all[a_all.source == src].set_index("seed")[metric]
-        sb = b_all[b_all.source == src].set_index("seed")[metric]
-        common = sorted(set(sa.index) & set(sb.index))
-        if best is None or len(common) > len(best[1]):
-            best = (src, common, sa, sb)
-    if best is not None and len(best[1]) >= min_same:
-        src, seeds, sa, sb = best
-        a, b, how = sa.loc[seeds].to_numpy(), sb.loc[seeds].to_numpy(), src
-    else:
-        la, lb = latest(a_all).set_index("seed"), latest(b_all).set_index("seed")
-        seeds = sorted(set(la.index) & set(lb.index))
-        if len(seeds) < 2:
-            return None
-        a, b = la.loc[seeds, metric].to_numpy(), lb.loc[seeds, metric].to_numpy()
-        srcs = sorted(set(la.loc[seeds, "source"]) | set(lb.loc[seeds, "source"]))
-        how = srcs[0] if len(srcs) == 1 else "mixed:" + "+".join(srcs)
-    t = paired_test(a, b)
-    lo, hi = t.pop("ci_boot")
-    t.pop("ci_t", None)
-    return {"dataset": ds, "A": A, "B": B, "metric": metric, **t, "ci_lo": lo, "ci_hi": hi,
-            "tost_p": tost(a - b), "seeds": [int(s) for s in seeds], "pair_source": how}
-
-
-def family(df: pd.DataFrame, ds: str, pairs: list[tuple[str, str]], metric: str = "macro_f1") -> list[dict]:
-    rows = [r for r in (pair(df, ds, A, B, metric) for A, B in pairs) if r]
-    for key in ("t_p", "wilcoxon_p"):
-        for r, v in zip(rows, holm([r[key] for r in rows])):
-            r[key + "_holm"] = v
-    for r in rows:
-        r["verdict"] = verdict(r)
+def family(pairs, metric, df_a, df_b, ds, seeds=SEEDS):
+    """Paired tests A - B for a family of comparisons; Holm over the family, separately for t and Wilcoxon."""
+    rows = []
+    for a, b in pairs:
+        x, y = vec(df_a, ds, a, metric, seeds), vec(df_b, ds, b, metric, seeds)
+        r = S.paired_test(x, y)
+        rows.append({"a": a, "b": b, "metric": metric, "mean_a": r["mean_a"], "mean_b": r["mean_b"], "diff": r["mean_diff"],
+                     "ci": r["ci_boot"], "t_p": r["t_p"], "w_p": r["wilcoxon_p"], "dz": r["dz"], "tost_p": tost(x - y)})
+    for k in ("t_p", "w_p"):
+        for r, h in zip(rows, S.holm([r[k] for r in rows])):
+            r[k + "_holm"] = h
     return rows
 
 
-def verdict(r: dict) -> str:
-    sig = r.get("t_p_holm", 1) < ALPHA and r.get("wilcoxon_p_holm", 1) < ALPHA
-    if sig:
-        return "A > B" if r["mean_diff"] > 0 else "A < B"
-    if r.get("tost_p", 1) < ALPHA:
-        return f"equivalent (±{MARGIN})"
-    if r.get("t_p", 1) < ALPHA:
-        return "trend (unadjusted p<0.05 only)"
-    return "no detectable difference"
+N = {}
+
+# ---------------------------------------------------------------- 5.7 C2-CTGAN on NSL-KDD (one session, ten seeds)
+nsl = S.load_results(sub("r2_nsl", sorted(R2.glob("r2_nsl_*.jsonl"))))
+assert all(len(nsl[(nsl.variant == v) & (nsl.probe == "mlp")]) == 10 for v in ["C2-CTGAN", "C2-GAN", "C3-realpair", "C1b-noise"])
+N["ctgan_nsl"] = {m: family([("C2-CTGAN", "C2-GAN"), ("C2-CTGAN", "C3-realpair"), ("C2-CTGAN", "C1b-noise")], m, nsl, nsl, "nslkdd")
+                  for m in ("macro_f1", "rare_f1")}
+N["ctgan_nsl_labelfree"] = family([("C2-CTGAN", "C1"), ("C2-CTGAN", "SCARF")], "macro_f1", nsl, nsl, "nslkdd")
+
+# ---------------------------------------------------------------- 5.7 C2-CTGAN on UNSW-NB15 vs the ten-seed runs of Table 8
+unsw_ct = S.load_results(sub("r2_unsw", sorted(R2.glob("r2_unsw_*.jsonl"))))
+unsw_t8 = S.load_results(sub("t8_unsw", [C3 / "unswnb15_s0.jsonl", C3 / "unswnb15_s1.jsonl", C4 / "ext_unsw_a.jsonl", C4 / "ext_unsw_b.jsonl"]))
+N["ctgan_unsw"] = {}
+for m in ("macro_f1", "rare_f1"):
+    rows = []
+    for b in ("C2-GAN", "C3-realpair", "C1b-noise"):
+        x, y = vec(unsw_ct, "unswnb15", "C2-CTGAN", m), vec(unsw_t8, "unswnb15", b, m)
+        r = S.paired_test(x, y)
+        rows.append({"a": "C2-CTGAN", "b": b, "metric": m, "mean_a": r["mean_a"], "mean_b": r["mean_b"], "diff": r["mean_diff"],
+                     "ci": r["ci_boot"], "t_p": r["t_p"], "w_p": r["wilcoxon_p"], "dz": r["dz"], "tost_p": tost(x - y)})
+    for k in ("t_p", "w_p"):
+        for r, h in zip(rows, S.holm([r[k] for r in rows])):
+            r[k + "_holm"] = h
+    N["ctgan_unsw"][m] = rows
+
+# ---------------------------------------------------------------- generator quality, pools and cost of CTGAN
+GQ = ["mmd2", "precision", "recall", "density", "coverage", "c2st_auc", "memorisation"]
+N["ctgan_genq"], N["ctgan_pools"], N["cost"] = {}, {}, {}
+for ds, files in (("nslkdd", sorted(R2.glob("r2_nsl_*.jsonl"))), ("unswnb15", sorted(R2.glob("r2_unsw_*.jsonl")))):
+    rs = [r for r in recs(files) if r["dataset"] == ds]
+    gq = [r for r in rs if r["method"] == "GenQ-CTGAN"]
+    N["ctgan_genq"][ds] = {k: [float(np.mean([r["genq"]["overall"][k] for r in gq])),
+                               float(np.std([r["genq"]["overall"][k] for r in gq], ddof=1)), len(gq)] for k in GQ}
+    ct = [r for r in rs if r["method"] == "C2-CTGAN"]
+    pools = pd.DataFrame([r["gen_meta"]["pool_counts"] for r in ct])
+    N["ctgan_pools"][ds] = {c: [int(pools[c].min()), int(pools[c].max())] for c in pools.columns}
+    cost = {}
+    for v in sorted({r["variant"] for r in rs if "cost" in r}):
+        rv = [r for r in rs if r["variant"] == v and "cost" in r]
+        cost[v] = {"wall_seconds": float(np.mean([r["wall_seconds"] for r in rv])),
+                   "generator_train_seconds": float(np.mean([r["cost"].get("generator_train", {}).get("seconds", 0.0) for r in rv])),
+                   "n": len(rv)}
+    N["cost"][ds] = cost
+c = N["cost"]["nslkdd"]
+N["cost_ratios_nsl"] = {"C2-CTGAN/C2-GAN": c["C2-CTGAN"]["wall_seconds"] / c["C2-GAN"]["wall_seconds"],
+                        "C2-CTGAN/C1b-noise": c["C2-CTGAN"]["wall_seconds"] / c["C1b-noise"]["wall_seconds"]}
+
+# ---------------------------------------------------------------- 5.8 Table 11: KDDTest-21 and unseen attack subtypes (NSL session)
+T11 = ["S0", "LightGBM", "C1", "C1b-noise", "SCARF", "C2-VAE", "C2-GAN", "C2-CTGAN", "SupCon", "C3-realpair", "GC-mask-GAN"]
+rs = [r for r in recs(sorted(R2.glob("r2_nsl_*.jsonl"))) if r["dataset"] == "nslkdd" and "shift" in r]
+sh = pd.DataFrame([{"variant": r["variant"], "seed": r["seed"], "kddtest": r["metrics"]["mlp"]["macro_f1"],
+                    "kddtest21": r["shift"]["kddtest21"]["macro_f1"], "seen": r["shift"]["seen"]["detection_rate"],
+                    "unseen": r["shift"]["unseen"]["detection_rate"]} for r in rs])
+sh["gap"] = sh.unseen - sh.seen
+N["table11"] = {v: {k: float(sh[sh.variant == v][k].mean()) for k in ("kddtest", "kddtest21", "seen", "unseen", "gap")}
+                for v in T11}
+piv = sh.pivot(index="seed", columns="variant", values="gap").loc[SEEDS]
+aware, free = piv[["SupCon", "C3-realpair", "C2-GAN"]].mean(axis=1).values, piv[["C1", "C1b-noise", "SCARF"]].mean(axis=1).values
+r = S.paired_test(aware, free)
+N["h5_gap"] = {"label_aware": float(aware.mean()), "label_free": float(free.mean()), "diff": r["mean_diff"], "ci": r["ci_boot"],
+               "t_p": r["t_p"], "w_p": r["wilcoxon_p"]}
+
+# ---------------------------------------------------------------- 5.8 Table 12: cross-dataset transfer
+T12 = ["S0", "LightGBM", "C1", "C1b-noise", "SCARF", "C2-VAE", "C2-GAN", "C2-CTGAN", "SupCon", "C3-realpair"]
+N["table12"], N["h6"], N["kendall"], N["drop"], N["balanced_acc_target"] = {}, {}, {}, {}, {}
+for ds, pat in (("x_nslkdd2unswnb15", "r2_x_n2u_*.jsonl"), ("x_unswnb152nslkdd", "r2_x_u2n_*.jsonl")):
+    rs = [r for r in recs(sorted(R2.glob(pat))) if r["dataset"] == ds]
+    x = pd.DataFrame([{"variant": r["variant"], "seed": r["seed"], "target": r["metrics"]["mlp"]["macro_f1"],
+                       "target_bacc": r["metrics"]["mlp"]["balanced_accuracy"],
+                       "in_domain": r["extra_tests"]["in_domain"]["macro_f1"]} for r in rs])
+    N["table12"][ds] = {v: {k: [float(x[x.variant == v][k].mean()), float(x[x.variant == v][k].std(ddof=1))]
+                            for k in ("in_domain", "target")} for v in T12}
+    N["balanced_acc_target"][ds] = [float(x.groupby("variant").target_bacc.mean().min()),
+                                    float(x.groupby("variant").target_bacc.mean().max())]
+    means = x.groupby("variant")[["in_domain", "target"]].mean().loc[T12]
+    kt = sps.kendalltau(means.in_domain, means.target)
+    N["kendall"][ds] = {"tau": float(kt.statistic), "p": float(kt.pvalue)}
+    # in-domain -> target drop of every method (Holm over the ten methods)
+    drops = []
+    for v in T12:
+        a = x[x.variant == v].set_index("seed").loc[SEEDS]
+        rr = S.paired_test(a.in_domain.values, a.target.values)
+        drops.append({"variant": v, "drop": rr["mean_diff"], "t_p": rr["t_p"], "w_p": rr["wilcoxon_p"]})
+    for k in ("t_p", "w_p"):
+        for d, h in zip(drops, S.holm([d[k] for d in drops])):
+            d[k + "_holm"] = h
+    N["drop"][ds] = drops
+    # registered family (PREREG H6): C2-GAN vs C3-realpair, C1b-noise, LightGBM on the target test set
+    df = x.assign(dataset=ds, probe="mlp", macro_f1=x.target)
+    N["h6"][ds] = family([("C2-GAN", "C3-realpair"), ("C2-GAN", "C1b-noise"), ("C2-GAN", "LightGBM")], "macro_f1", df, df, ds)
+
+OUT.parent.mkdir(parents=True, exist_ok=True)
+OUT.write_text(json.dumps(N, indent=1, default=float))
+shutil.rmtree(SP / "_work", ignore_errors=True)
 
 
-# ------------------------------------------------------------------------------------------------ hypotheses
-def h1(df, gq):
-    out = {}
-    for ds in MAIN_DS:
-        fam = family(df, ds, [(T, C) for T in ("C2-CTGAN", "C2-DDPM") for C in ("C2-GAN", "C3-realpair", "C1b-noise")])
-        fid = {}
-        for v in ("GenQ-VAE", "GenQ-GAN", "GenQ-CTGAN", "GenQ-DDPM"):
-            g = gq[(gq.dataset == ds) & (gq.variant == v)]
-            if len(g):
-                fid[v] = {k[3:]: [float(g[k].mean()), float(g[k].std(ddof=1)) if len(g) > 1 else None, int(g[k].notna().sum())]
-                          for k in g.columns if k.startswith("gq_") and g[k].notna().any()}
-        if fam or fid:
-            withdraw = any(r["B"] == "C3-realpair" and r["verdict"] == "A > B" for r in fam)
-            # PREREG rule is mechanical; record whether the better generator is also the higher-fidelity one (MMD^2)
-            mmd = {v[5:]: x["mmd2"][0] for v, x in fid.items() if "mmd2" in x}
-            out[ds] = {"family": fam, "fidelity": fid, "fidelity_claim_withdrawn": withdraw,
-                       "lower_mmd2_than_cGAN": {k: bool(v < mmd["GAN"]) for k, v in mmd.items() if k != "GAN" and "GAN" in mmd}}
-    return out
+# ---------------------------------------------------------------- short printout (the values quoted in the paper)
+def f(v):
+    return "%+.3f" % v
 
 
-def h2(df):
-    out = {}
-    for ds in MAIN_DS:
-        for f in FRACS:
-            s = f"@lab{f}"
-            fam = family(df, ds, [(T + s, "C3-realpair" + s) for T in ("C2-GAN", "C2-DDPM", "C2-CTGAN")])
-            if fam:
-                out[f"{ds}{s}"] = {"family": fam, "positive": [r["A"] for r in fam if r["verdict"] == "A > B"]}
-    return out
+def p(v):
+    return "< 0.001" if v < 0.001 else "%.3f" % v
 
 
-def h3(df):
-    out = {}
-    for ds in MAIN_DS:
-        for s in [""] + [f"@lab{f}" for f in FRACS]:
-            fam = family(df, ds, [(G + s, C + s) for G in ("G-DDPM-edit", "G-VAE-recon") for C in ("C1", "C1b-noise", "SCARF")])
-            if fam:
-                out[f"{ds}{s or '@lab1'}"] = {"family": fam, "positive": [f"{r['A']} > {r['B']}" for r in fam if r["verdict"] == "A > B"]}
-    return out
-
-
-def h4(df):
-    out, L = {}, latest(df)
-    for ds in MAIN_DS:
-        for s in [""] + [f"@lab{f}" for f in FRACS]:
-            cand = L[(L.dataset == ds) & L.variant.isin([m + s for m in LF])].groupby("variant").val_f1.mean().dropna()
-            if cand.empty:
-                continue
-            best = cand.idxmax()
-            fam = family(df, ds, [(best, "S0" + s), (best, "LightGBM" + s)])
-            if fam:
-                out[f"{ds}{s or '@lab1'}"] = {"best_label_free_by_val": best, "val_f1": cand.round(4).to_dict(), "family": fam}
-    return out
-
-
-def h5(df):
-    out = {}
-    L = latest(df)
-    for s in ["", "@full"] + [f"@lab{f}" for f in FRACS]:
-        d = L[(L.dataset == "nslkdd") & L.unseen_dr.notna() & L.variant.isin([m + s for m in LA + LF])].copy()
-        if d.empty:
-            continue
-        d["gap"] = d.unseen_dr - d.seen_dr
-        per = {}
-        for v, g in d.groupby("variant"):
-            per[v] = {"unseen_dr": float(g.unseen_dr.mean()), "seen_dr": float(g.seen_dr.mean()), "gap": float(g.gap.mean()),
-                      "gap_sd": float(g.gap.std(ddof=1)) if len(g) > 1 else None, "n": int(len(g)),
-                      "kdd21_macro_f1": float(g.kdd21_macro_f1.mean())}
-        d["grp"] = np.where(d.base.isin(LA), "label_aware", "label_free")
-        w = d.groupby(["seed", "grp"]).gap.mean().unstack()
-        res = {"per_method": per}
-        if {"label_aware", "label_free"} <= set(w.columns):
-            w = w.dropna()
-            if len(w) >= 2:
-                t = paired_test(w.label_aware.to_numpy(), w.label_free.to_numpy())
-                lo, hi = t.pop("ci_boot"); t.pop("ci_t", None)
-                res["label_aware_minus_label_free_gap"] = {**t, "ci_lo": lo, "ci_hi": hi,
-                                                           "supports_H5": bool(t["mean_diff"] < 0 and t["t_p"] < ALPHA)}
-        out[s or "@lab1"] = res
-    return out
-
-
-def h6(df):
-    out = {}
-    L = latest(df)
-    for ds in sorted(x for x in df.dataset.unique() if str(x).startswith("x_")):
-        d = L[(L.dataset == ds) & L.indomain_macro_f1.notna()]
-        if d.empty:
-            continue
-        per, drops = {}, []
-        for v, g in d.groupby("variant"):
-            t = paired_test(g.macro_f1.to_numpy(), g.indomain_macro_f1.to_numpy())
-            lo, hi = t.pop("ci_boot"); t.pop("ci_t", None)
-            per[v] = {"target": t["mean_a"], "in_domain": t["mean_b"], "drop": t["mean_diff"], "ci_lo": lo, "ci_hi": hi,
-                      "t_p": t["t_p"], "wilcoxon_p": t["wilcoxon_p"], "n": t["n"],
-                      "target_sd": float(g.macro_f1.std(ddof=1)) if len(g) > 1 else None}
-            drops.append(t["t_p"])
-        for (v, r), ph in zip(per.items(), holm(drops)):
-            r["t_p_holm"] = ph
-        tab = pd.DataFrame(per).T
-        tau = sps.kendalltau(tab.in_domain.astype(float), tab.target.astype(float)) if len(tab) >= 3 else None
-        fam = family(df, ds, [("C2-GAN", "C3-realpair"), ("C2-GAN", "C1b-noise"), ("C2-GAN", "LightGBM")])
-        out[ds] = {"per_method": per, "family": fam, "all_degrade": bool(all(r["drop"] < 0 for r in per.values())),
-                   "rank_kendall_in_domain_vs_target": (None if tau is None else {"tau": float(tau.statistic), "p": float(tau.pvalue)})}
-    return out
-
-
-def h7(df):
-    out = {}
-    for ds in MAIN_DS[:2]:
-        fam_full = family(df, ds, [(m + "@full", "C2-GAN@full") for m in CORE if m != "C2-GAN"] + [("LightGBM@full", "C2-GAN@full")])
-        if not fam_full:
-            continue
-        fam_fast = {r["A"]: r for r in family(df, ds, [(m, "C2-GAN") for m in CORE if m != "C2-GAN"] + [("LightGBM", "C2-GAN")])}
-        comp = []
-        for r in fam_full:
-            base = r["A"].replace("@full", "")
-            f = fam_fast.get(base)
-            comp.append({"method": base, "diff_full": r["mean_diff"], "verdict_full": r["verdict"],
-                         "diff_fast": f["mean_diff"] if f else None, "verdict_fast": f["verdict"] if f else None,
-                         "same_sign": (None if f is None else bool(np.sign(r["mean_diff"]) == np.sign(f["mean_diff"])))})
-        out[ds] = {"family_full": fam_full, "fast_vs_full": comp,
-                   "n_same_sign": sum(1 for c in comp if c["same_sign"]), "n_compared": sum(1 for c in comp if c["same_sign"] is not None)}
-    return out
-
-
-def h8(df):
-    L = latest(df)
-    d = L[(L.dataset == "nslkdd") & L.seed.isin([42, 123, 456, 789, 1011])]
-    meths = ["C1b-noise", "SupCon", "C3-realpair", "C2-GAN"]
-    base = d[d.variant.isin(meths)].groupby("variant").macro_f1.mean()
-    if len(base) < len(meths):
-        return {}
-    out = {"base_means": base.round(4).to_dict(), "settings": {}}
-    for s in sorted({m for m in d["mod"].unique() if m and not m.startswith("@lab") and m != "@full"}):
-        cur = d[d.variant.isin([m + s for m in meths])].groupby("base").macro_f1.mean()
-        if len(cur) < len(meths):
-            continue
-        tau = sps.kendalltau(base.loc[meths], cur.loc[meths])
-        out["settings"][s] = {"means": cur.round(4).to_dict(), "kendall_tau": float(tau.statistic), "stable": bool(tau.statistic > 0.6)}
-    if out["settings"]:
-        out["share_stable"] = float(np.mean([v["stable"] for v in out["settings"].values()]))
-    return out
-
-
-def overview(df):
-    L = latest(df)
-    L = L[L.macro_f1.notna()] if "macro_f1" in L else L.iloc[0:0]
-    g = L.groupby(["dataset", "mod", "base"])
-    t = pd.DataFrame({"macro_f1": g.macro_f1.mean(), "macro_f1_sd": g.macro_f1.std(ddof=1), "rare_f1": g.rare_f1.mean(),
-                      "rare_f1_sd": g.rare_f1.std(ddof=1), "n": g.seed.nunique(), "sources": g.source.agg(lambda s: "+".join(sorted(set(s)))),
-                      "wall_s": g.wall_seconds.mean()}).reset_index()
-    return t
-
-
-# ------------------------------------------------------------------------------------------------ report
-def _f(x, d=4):
-    return "–" if x is None or (isinstance(x, float) and math.isnan(x)) else f"{x:.{d}f}"
-
-
-def md_family(rows: list[dict]) -> list[str]:
-    out = ["| A | B | n | mean A | mean B | Δ (A−B) | 95 % CI | t p (Holm) | Wilcoxon p (Holm) | TOST p | verdict | pairs from |",
-           "|---|---|---|---|---|---|---|---|---|---|---|---|"]
-    for r in rows:
-        out.append(f"| {r['A']} | {r['B']} | {r['n']} | {_f(r['mean_a'])} | {_f(r['mean_b'])} | {r['mean_diff']:+.4f} | "
-                   f"[{r['ci_lo']:+.4f}, {r['ci_hi']:+.4f}] | {_f(r['t_p'], 3)} ({_f(r.get('t_p_holm'), 3)}) | "
-                   f"{_f(r['wilcoxon_p'], 3)} ({_f(r.get('wilcoxon_p_holm'), 3)}) | {_f(r['tost_p'], 3)} | {r['verdict']} | {r['pair_source']} |")
-    return out
-
-
-def report(N: dict, ov: pd.DataFrame, cov: pd.DataFrame) -> str:
-    L = ["# Round-2 analysis (PREREG.md)", "", f"Generated {pd.Timestamp.now():%Y-%m-%d %H:%M}. Metric: Macro-F1 of the MLP probe "
-         f"unless stated. Holm within each family; verdict 'A > B' needs Holm p < 0.05 in BOTH the t-test and the Wilcoxon test; "
-         f"'equivalent' = TOST p < 0.05 with margin ±{MARGIN}.", "", "## Coverage (records per source)", "",
-         cov.to_markdown(index=False), ""]
-    names = {"H1": "stronger conditional generator", "H2": "generated views with scarce labels",
-             "H3": "label-free generative views vs label-free augmentations", "H4": "label-free pretraining vs supervised (scarce labels)",
-             "H5": "unseen-subtype mechanism (NSL-KDD)", "H6": "cross-dataset shift", "H7": "full training budget", "H8": "hyper-parameter sensitivity"}
-    for h, title in names.items():
-        L += [f"## {h} – {title}", ""]
-        part = N.get(h) or {}
-        if not part:
-            L += ["*No data yet.*", ""]
-            continue
-        if h == "H5":
-            for s, r in part.items():
-                L += [f"**{s}**", "", "| method | unseen DR | seen DR | gap | KDDTest-21 F1 | n |", "|---|---|---|---|---|---|"]
-                L += [f"| {v} | {_f(x['unseen_dr'])} | {_f(x['seen_dr'])} | {x['gap']:+.4f} | {_f(x['kdd21_macro_f1'])} | {x['n']} |"
-                      for v, x in r["per_method"].items()]
-                g = r.get("label_aware_minus_label_free_gap")
-                if g:
-                    L += ["", f"label-aware minus label-free gap: {g['mean_diff']:+.4f} [{g['ci_lo']:+.4f}, {g['ci_hi']:+.4f}], "
-                              f"t p = {_f(g['t_p'], 3)}, Wilcoxon p = {_f(g['wilcoxon_p'], 3)} -> H5 supported: {g['supports_H5']}"]
-                L.append("")
-            continue
-        if h == "H8":
-            L += [f"base means: {part['base_means']}", "", "| setting | Kendall τ | stable (τ > 0.6) | means |", "|---|---|---|---|"]
-            L += [f"| {s} | {x['kendall_tau']:+.2f} | {x['stable']} | {x['means']} |" for s, x in part.get("settings", {}).items()]
-            L += ["", f"share of stable settings: {part.get('share_stable')}", ""]
-            continue
-        for key, r in part.items():
-            L += [f"**{key}**", ""]
-            if h == "H6":
-                L += ["| method | in-domain | target | drop | 95 % CI | Holm p | target SD |", "|---|---|---|---|---|---|---|"]
-                L += [f"| {v} | {_f(x['in_domain'])} | {_f(x['target'])} | {x['drop']:+.4f} | [{x['ci_lo']:+.4f}, {x['ci_hi']:+.4f}] | "
-                      f"{_f(x.get('t_p_holm'), 3)} | {_f(x['target_sd'])} |" for v, x in sorted(r["per_method"].items(), key=lambda kv: -kv[1]["target"])]
-                L += ["", f"all methods degrade: {r['all_degrade']}; Kendall τ (in-domain vs target ranking): {r['rank_kendall_in_domain_vs_target']}", ""]
-            if h == "H1" and r.get("fidelity"):
-                L += ["| generator | MMD² | precision | recall | density | coverage | C2ST AUC |", "|---|---|---|---|---|---|---|"]
-                for v, x in r["fidelity"].items():
-                    g = lambda k: _f(x.get(k, [None])[0])
-                    L.append(f"| {v} | {g('mmd2')} | {g('precision')} | {g('recall')} | {g('density')} | {g('coverage')} | {g('c2st_auc')} |")
-                L += ["", f"pre-registered rule 'fidelity does not drive downstream results' withdrawn (C2-* > C3-realpair): "
-                          f"{r['fidelity_claim_withdrawn']}; generator has lower MMD² than the cGAN: {r['lower_mmd2_than_cGAN']}", ""]
-            if h == "H4":
-                L += [f"best label-free method by validation Macro-F1: {r['best_label_free_by_val']} ({r['val_f1']})", ""]
-            if h == "H7":
-                L += [f"same sign as the reduced budget: {r['n_same_sign']} / {r['n_compared']}", ""]
-                L += md_family(r["family_full"]) + [""]
-                continue
-            if r.get("family"):
-                L += md_family(r["family"]) + [""]
-    L += ["## Overview (latest record per run; mean ± SD over seeds)", ""]
-    for (ds, mod), g in ov.groupby(["dataset", "mod"]):
-        L += [f"**{ds} {mod or ''}**", "", "| method | Macro-F1 | Rare-F1 | n | source | mean wall s |", "|---|---|---|---|---|---|"]
-        for _, r in g.sort_values("macro_f1", ascending=False).iterrows():
-            L.append(f"| {r['base']} | {_f(r['macro_f1'])} ± {_f(r['macro_f1_sd'])} | {_f(r['rare_f1'])} ± {_f(r['rare_f1_sd'])} | "
-                     f"{r['n']} | {r['sources']} | {_f(r['wall_s'], 0)} |")
-        L.append("")
-    return "\n".join(L)
-
-
-def _clean(o):
-    if isinstance(o, dict):
-        return {str(k): _clean(v) for k, v in o.items()}
-    if isinstance(o, (list, tuple)):
-        return [_clean(v) for v in o]
-    if isinstance(o, (np.floating, float)):
-        return None if math.isnan(float(o)) or math.isinf(float(o)) else float(o)
-    if isinstance(o, np.integer):
-        return int(o)
-    if isinstance(o, np.bool_):
-        return bool(o)
-    return o
-
-
-def main(argv=None) -> None:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--archive", default="results_archive")
-    ap.add_argument("--runs", default="runs/round2_4090")
-    ap.add_argument("--out", default=None)
-    a = ap.parse_args(argv)
-    out = Path(a.out or Path(a.runs) / "analysis")
-    out.mkdir(parents=True, exist_ok=True)
-    df = load_all(Path(a.archive), Path(a.runs))
-    if df.empty:
-        print("no results found")
-        return
-    for c in METRICS + ["val_f1"]:
-        if c not in df:
-            df[c] = np.nan
-    gq = df[df.variant.str.startswith("GenQ")]
-    ev = df[df.macro_f1.notna()]
-    N = {"H1": h1(ev, gq), "H2": h2(ev), "H3": h3(ev), "H4": h4(ev), "H5": h5(ev), "H6": h6(ev), "H7": h7(ev), "H8": h8(ev)}
-    ov = overview(ev)
-    cov = df.groupby(["source", "dataset"]).size().rename("records").reset_index()
-    N["overview"] = ov.to_dict("records")
-    N["coverage"] = cov.to_dict("records")
-    N["margin"], N["alpha"] = MARGIN, ALPHA
-    (out / "numbers_round2.json").write_text(json.dumps(_clean(N), indent=1, ensure_ascii=False))
-    (out / "report_round2.md").write_text(report(N, ov, cov))
-    df.drop(columns=["prio"]).to_csv(out / "all_runs.csv", index=False)
-    print(f"{len(df)} records; wrote {out}/numbers_round2.json, report_round2.md, all_runs.csv")
-    for h in ("H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8"):
-        print(f"  {h}: {len(N[h])} part(s)" + ("" if N[h] else "  (no data yet)"))
-
-
-if __name__ == "__main__":
-    main()
+print("Table 10 (C2-CTGAN minus ...; Holm-adjusted t / W)")
+for ds, key in (("NSL-KDD", "ctgan_nsl"), ("UNSW-NB15", "ctgan_unsw")):
+    for i, b in enumerate(("C2-GAN", "C3-realpair", "C1b-noise")):
+        m, q = N[key]["macro_f1"][i], N[key]["rare_f1"][i]
+        print("  %-9s %-11s %s (%s to %s) %s / %s | %s (%s to %s) %s / %s | TOST p %s" % (
+            ds, b, f(m["diff"]), f(m["ci"][0]), f(m["ci"][1]), p(m["t_p_holm"]), p(m["w_p_holm"]),
+            f(q["diff"]), f(q["ci"][0]), f(q["ci"][1]), p(q["t_p_holm"]), p(q["w_p_holm"]), p(m["tost_p"])))
+print("  C2-CTGAN mean Macro-F1: NSL-KDD %.3f, UNSW-NB15 %.3f" % (N["ctgan_nsl"]["macro_f1"][0]["mean_a"],
+                                                              N["ctgan_unsw"]["macro_f1"][0]["mean_a"]))
+for r in N["ctgan_nsl_labelfree"]:
+    print("  NSL-KDD vs %-6s %.3f, diff %s, Holm t p %s" % (r["b"], r["mean_b"], f(r["diff"]), p(r["t_p_holm"])))
+for ds in ("nslkdd", "unswnb15"):
+    g = N["ctgan_genq"][ds]
+    print("  %s CTGAN: MMD2 %.4f precision %.2f recall %.2f | training %.0f s | pools %s" % (
+        ds, g["mmd2"][0], g["precision"][0], g["recall"][0], N["cost"][ds]["C2-CTGAN"]["generator_train_seconds"],
+        N["ctgan_pools"][ds]))
+print("  NSL-KDD C2-CTGAN run %.0f s; ratio to C2-GAN %.1f, to C1b-noise %.1f" % (
+    N["cost"]["nslkdd"]["C2-CTGAN"]["wall_seconds"], N["cost_ratios_nsl"]["C2-CTGAN/C2-GAN"], N["cost_ratios_nsl"]["C2-CTGAN/C1b-noise"]))
+print("Table 11")
+for v, t in N["table11"].items():
+    print("  %-12s %.3f %.3f %.3f %.3f %+.3f" % (v, t["kddtest"], t["kddtest21"], t["seen"], t["unseen"], t["gap"]))
+h = N["h5_gap"]
+print("  gap label-aware %.3f vs label-free %.3f: diff %s (%s to %s), t p %s, W p %s" % (
+    h["label_aware"], h["label_free"], f(h["diff"]), f(h["ci"][0]), f(h["ci"][1]), p(h["t_p"]), p(h["w_p"])))
+print("Table 12 (in-domain / target)")
+for v in T12:
+    a, b = N["table12"]["x_nslkdd2unswnb15"][v], N["table12"]["x_unswnb152nslkdd"][v]
+    print("  %-12s %.3f+-%.3f %.3f+-%.3f | %.3f+-%.3f %.3f+-%.3f" % (v, *a["in_domain"], *a["target"], *b["in_domain"], *b["target"]))
+for ds in N["kendall"]:
+    print("  %s Kendall tau %.2f (p %.2f); target balanced acc %.2f-%.2f; max Holm p of drops %s" % (
+        ds, N["kendall"][ds]["tau"], N["kendall"][ds]["p"], *N["balanced_acc_target"][ds],
+        p(max(max(d["t_p_holm"], d["w_p_holm"]) for d in N["drop"][ds]))))
+    for r in N["h6"][ds]:
+        print("    C2-GAN - %-11s %s  t %s (Holm %s)  W %s (Holm %s)" % (r["b"], f(r["diff"]), p(r["t_p"]), p(r["t_p_holm"]),
+                                                                    p(r["w_p"]), p(r["w_p_holm"])))

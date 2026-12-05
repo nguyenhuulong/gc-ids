@@ -8,11 +8,9 @@ data/cicids2017/*
 !data/**/.gitkeep
 # generated at run time
 cache/
-/results/
-/logs/
+results/
+logs/
 *.zip
-runs/
 cache_smoke/
-run_all_env.sh
-.req_notorch.txt
-.venv/
+# archived run logs are part of the result archive
+!results_archive/*/logs/

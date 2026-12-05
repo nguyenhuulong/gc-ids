@@ -17,19 +17,17 @@ import torch
 from . import baselines
 from .cost import Stage, hardware_info
 from .data import Split, dataset_report, prepare
-from .data import all_dataset_names, label_subset
-from .diffgen import ddpm_pool, get_ddpm, get_labelfree_view
 from .generators import get_ctgan, get_generator
 from .genmetrics import gan_mode_collapse, generator_quality, vae_latent_stats
-from .methods import LABEL_FREE, METHOD_SPECS, build_s1_data, needs_generator, needs_labelfree, pretrain
+from .methods import METHOD_SPECS, build_s1_data, needs_generator, pretrain
 from .metrics import classification_metrics, embedding_metrics, stratified_subsample
 from .models import SupervisedNet, n_params
 from .probes import extract, fit_classifier, predict_proba, train_probe
-from .utils import (append_jsonl, atomic_save, config_hash, deep_update, done_keys, get_device, get_logger, load_config,
+from .utils import (append_jsonl, config_hash, deep_update, done_keys, get_device, get_logger, load_config,
                     seed_everything)
 
 log = get_logger()
-SECTIONS = ("pretrain", "probe", "vae", "gan", "ctgan", "ddpm", "s1", "eval", "supervised", "baseline", "labels")
+SECTIONS = ("pretrain", "probe", "vae", "gan", "ctgan", "s1", "eval", "supervised", "baseline")
 BASELINES = {"LightGBM", "FT-Transformer", "TabNet"}
 
 
@@ -45,9 +43,6 @@ def _tens(sp: Split, dev: torch.device):
 def _gen_for(kind: str, dataset: str, seed: int, sp: Split, cfg: dict, cache: str, dev: torch.device, ckpt: int | None):
     if kind == "ctgan":
         return get_ctgan(dataset, seed, sp.raw_tr, sp.transform, sp.class_names, cfg.get("ctgan", {}), cache, dev)
-    if kind == "ddpm":
-        m = get_ddpm(dataset, seed, sp.X_tr, sp.y_tr, sp.K, sp.cat_groups, cfg.get("ddpm", {}), cache, dev)
-        return ddpm_pool(m, dataset, seed, sp.K, np.unique(sp.y_tr), cfg.get("ddpm", {}), cache, dev)
     sec = "vae" if kind == "vae" else "gan"
     gcfg = {k: v for k, v in cfg[sec].items() if k != "snapshots"}
     snaps = cfg[sec].get("snapshots")
@@ -104,31 +99,16 @@ def run_variant(dataset: str, seed: int, name: str, vspec: dict, base: dict, sp:
     cost: dict = {}
     ckpt = vspec.get("checkpoint")
     seed_everything(seed)
-    # label-scarce protocol: sp becomes the labelled part; the full train part stays available for label-free pretraining
-    frac = float(cfg.get("labels", {}).get("fraction", 1.0))
-    X_unl, data_tag = None, dataset
-    sp_full = sp
-    if frac < 1.0:
-        sp = label_subset(sp, frac, int(cfg["labels"].get("min_per_class", 5)), seed)
-        Xtr, ytr, Xva, yva, Xte, yte = _tens(sp, dev)
-        X_unl = torch.as_tensor(sp_full.X_tr, device=dev)
-        data_tag = f"{dataset}_lab{frac:g}"            # generators trained on the labelled part get their own cache
-        rec["labels"] = sp.label_info
-        if cfg["labels"].get("scale_epochs", True):    # keep the number of gradient steps of probes / S0 comparable
-            mx = int(cfg["labels"].get("max_epochs", 1000))
-            cfg = deep_update(cfg, {"probe": {"probe_epochs": int(min(mx, round(cfg["probe"]["probe_epochs"] / frac)))},
-                                    "supervised": {"epochs": int(min(mx, round(cfg["supervised"]["epochs"] / frac)))}})
-            rec["labels"]["epochs_used"] = {"probe": cfg["probe"]["probe_epochs"], "supervised": cfg["supervised"]["epochs"]}
 
     # ------------------------------------------------------------------ generator-only records
-    if method in ("GenQ-VAE", "GenQ-GAN", "GenQ-CTGAN", "GenQ-DDPM"):
-        kind = {"GenQ-VAE": "vae", "GenQ-GAN": "gan", "GenQ-CTGAN": "ctgan", "GenQ-DDPM": "ddpm"}[method]
-        gen = _gen_for(kind, data_tag, seed, sp, cfg, cache, dev, ckpt)
+    if method in ("GenQ-VAE", "GenQ-GAN", "GenQ-CTGAN"):
+        kind = {"GenQ-VAE": "vae", "GenQ-GAN": "gan", "GenQ-CTGAN": "ctgan"}[method]
+        gen = _gen_for(kind, dataset, seed, sp, cfg, cache, dev, ckpt)
         q = generator_quality(gen, Xtr, ytr, sp.class_names, seed=seed, do_c2st=cfg["eval"].get("c2st", True))
-        q["extra"] = (gan_mode_collapse(gen, sp.K, dev) if kind in ("gan", "ctgan", "ddpm")
+        q["extra"] = (gan_mode_collapse(gen, sp.K, dev) if kind in ("gan", "ctgan")
                       else vae_latent_stats(gen, Xtr, ytr, sp.K))
         rec.update({"genq": q, "gen_meta": {k: v for k, v in gen.meta.items()
-                                            if k in ("cost", "pool_cost", "tag", "snapshots_available", "pool_counts", "pool_fallback")},
+                                            if k in ("cost", "pool_cost", "tag", "snapshots_available", "pool_counts")},
                     "checkpoint": ckpt})
         return rec
 
@@ -154,7 +134,7 @@ def run_variant(dataset: str, seed: int, name: str, vspec: dict, base: dict, sp:
         s1info = None
         X_fit, y_fit = Xtr, ytr
         if method == "S1":
-            gen = _gen_for("gan", data_tag, seed, sp, cfg, cache, dev, ckpt)
+            gen = _gen_for("gan", dataset, seed, sp, cfg, cache, dev, ckpt)
             cost["generator_train"] = gen.meta.get("cost", {})
             st = Stage("generator_sample")
             with st:
@@ -190,14 +170,8 @@ def run_variant(dataset: str, seed: int, name: str, vspec: dict, base: dict, sp:
         raise ValueError(f"unknown method {method}")
     gen = None
     kind = needs_generator(method)
-    lf = needs_labelfree(method)
-    if lf:
-        Xlf = sp_full.X_tr                               # label-free generator: all train-part records, no labels
-        gen = get_labelfree_view(lf, dataset, seed, Xlf, sp.cat_groups, cfg.get("ddpm" if lf == "ddpmedit" else "vae", {}),
-                                 cache, dev)
-        cost["generator_train"] = gen.meta.get("cost", {})
     if kind:
-        gen = _gen_for(kind, data_tag, seed, sp, cfg, cache, dev, ckpt)
+        gen = _gen_for(kind, dataset, seed, sp, cfg, cache, dev, ckpt)
         cost["generator_train"] = gen.meta.get("cost", {})
         if "pool_cost" in gen.meta:
             cost["generator_pool"] = gen.meta["pool_cost"]
@@ -205,25 +179,10 @@ def run_variant(dataset: str, seed: int, name: str, vspec: dict, base: dict, sp:
         with st:
             gen.sample(ytr)  # cost of producing one training-set-sized batch of synthetic samples
         cost["generator_sample"] = st.result(gen.n_params())
-    # label-free pretraining does not depend on the label fraction: cache the encoder and reuse it across fractions
-    enc_path = None
-    if method in LABEL_FREE:
-        etag = config_hash({"m": method, "pre": cfg["pretrain"], "g": cfg.get("ddpm" if lf == "ddpmedit" else "vae") if lf else None})
-        enc_path = Path(cache) / "enc" / f"{dataset}_{method}_{etag}_{seed}.pt"
-    if enc_path is not None and enc_path.exists():
-        blob = torch.load(enc_path, map_location=dev, weights_only=False)
-        enc, proj, hist = blob["enc"].to(dev), blob["proj"].to(dev), blob["hist"]
-        cost["pretrain"] = blob["cost"]
-        cost["pretrain"]["cached"] = True
-    else:
-        st = Stage("pretrain")
-        with st:
-            enc, proj, hist = pretrain(method, Xtr, ytr, sp.K, cfg["pretrain"], gen, seed, X_unl)
-        cost["pretrain"] = st.result(n_params(enc, proj))
-        if enc_path is not None:
-            enc_path.parent.mkdir(parents=True, exist_ok=True)
-            atomic_save({"enc": enc.cpu(), "proj": proj.cpu(), "hist": hist, "cost": cost["pretrain"]}, enc_path)
-            enc, proj = enc.to(dev), proj.to(dev)
+    st = Stage("pretrain")
+    with st:
+        enc, proj, hist = pretrain(method, Xtr, ytr, sp.K, cfg["pretrain"], gen, seed)
+    cost["pretrain"] = st.result(n_params(enc, proj))
     Ztr, Zva = extract(enc, Xtr), extract(enc, Xva)
     st = Stage("probe_train")
     with st:
@@ -240,7 +199,7 @@ def run_variant(dataset: str, seed: int, name: str, vspec: dict, base: dict, sp:
     rec.update({"metrics": {"mlp": _cls_pack(sp.y_te, pm, sp), "linear": _cls_pack(sp.y_te, pl, sp)}, "embedding": emb,
                 "val_f1": {"mlp": minfo["best_val_macro_f1"], "linear": linfo["best_val_macro_f1"]},
                 "pretrain_history": hist, "cost": cost, "checkpoint": ckpt,
-                "gen_meta": ({k: v for k, v in gen.meta.items() if k in ("tag", "pool_counts", "pool_fallback")} if gen else None)})
+                "gen_meta": ({k: v for k, v in gen.meta.items() if k in ("tag", "pool_counts")} if gen else None)})
     _maybe_save_emb(base, dataset, name, seed, Zte, sp.y_te)
     _extra_evals(rec, sp, pm, lambda X: predict_proba(mlp, extract(enc, torch.as_tensor(X, device=dev))))
     return rec
@@ -258,7 +217,8 @@ def _maybe_save_emb(base: dict, dataset: str, name: str, seed: int, Z: np.ndarra
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--dataset", required=True, choices=all_dataset_names())
+    ap.add_argument("--dataset", required=True, choices=["nslkdd", "unswnb15", "cicids2017", "toy",
+                                                         "x_nslkdd2unswnb15", "x_unswnb152nslkdd", "x_toy"])
     ap.add_argument("--config", nargs="+", required=True)
     ap.add_argument("--seeds", nargs="+", type=int)
     ap.add_argument("--variants", nargs="+", help="subset of variant names (default: cfg.run_list or all)")
@@ -267,8 +227,6 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--shard", default="0/1", help="i/n: process seeds with index % n == i (several processes per GPU)")
     ap.add_argument("--out", default=None, help="results jsonl (default results/raw/<dataset>.jsonl)")
     ap.add_argument("--overwrite", action="store_true", help="re-run even if the record exists (appends a new line)")
-    ap.add_argument("--done-from", default=None, help="directory: records in ANY *.jsonl there count as done (queue)")
-    ap.add_argument("--stop-file", default=None, help="stop cleanly before the next variant if this file exists")
     a = ap.parse_args(argv)
 
     base = load_config(*a.config)
@@ -280,9 +238,6 @@ def main(argv: list[str] | None = None) -> None:
     names = a.variants or base.get("run_list") or list(variants)
     out = a.out or Path(base.get("results_dir", "results")) / "raw" / f"{a.dataset}.jsonl"
     done = set() if a.overwrite else done_keys(out)
-    if a.done_from and not a.overwrite:
-        for f in Path(a.done_from).glob("*.jsonl"):
-            done |= done_keys(f)
     strict = base.get("data", {}).get("strict_counts", True) and a.dataset not in ("toy", "x_toy")
     log.info("dataset=%s seeds=%s variants=%s device=%s", a.dataset, seeds, names, dev)
 
@@ -295,9 +250,6 @@ def main(argv: list[str] | None = None) -> None:
         if seed == seeds[0]:
             dataset_report(sp, Path(base.get("results_dir", "results")) / "tables" / f"dataset_stats_{a.dataset}.csv")
         for v in todo:
-            if a.stop_file and Path(a.stop_file).exists():
-                log.info("STOP file %s found: exiting cleanly before %s seed %d", a.stop_file, v, seed)
-                return
             t0 = time.perf_counter()
             try:
                 rec = run_variant(a.dataset, seed, v, variants[v], base, sp, dev)

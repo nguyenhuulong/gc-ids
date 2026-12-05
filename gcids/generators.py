@@ -13,7 +13,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .utils import atomic_save, config_hash, get_logger
+from .utils import config_hash, get_logger
 
 log = get_logger()
 
@@ -288,7 +288,7 @@ def get_generator(kind: str, dataset: str, seed: int, X: np.ndarray, y: np.ndarr
             model, extra = train_cgan(Xt, yt, K, cfg, seed, snapshots)
     meta = {"cost": st.result(n_params=int(sum(p.numel() for p in model.parameters()))), "history": extra["history"],
             "cfg": cfg, "tag": tag}
-    atomic_save({"state": model.state_dict(), "meta": meta, "snapshots": extra.get("snapshots", {})}, path)
+    torch.save({"state": model.state_dict(), "meta": meta, "snapshots": extra.get("snapshots", {})}, path)
     w = GenWrapper(kind, model, K, X.shape[1], meta)
     w.meta["snapshots_available"] = sorted(extra.get("snapshots", {}))
     if checkpoint is not None:
@@ -298,7 +298,7 @@ def get_generator(kind: str, dataset: str, seed: int, X: np.ndarray, y: np.ndarr
 
 
 # --------------------------------------------------------------------------------------------------------------
-# CTGAN (Xu et al., 2019): a stronger, table-specific conditional generator (revision round 2)
+# CTGAN (Xu et al., 2019): a stronger, table-specific conditional generator
 # --------------------------------------------------------------------------------------------------------------
 class PoolGen:
     """Generator interface (``sample(y)``) backed by a per-class pool of CTGAN samples.
@@ -364,34 +364,25 @@ def get_ctgan(dataset: str, seed: int, raw_tr, transform, class_names: list[str]
     cost = st.result(n_params=n_par)
     per = int(cfg.get("pool_per_class", 10000))
     st = Stage("generator_pool")
-    xs, ys, counts, fallback = [], [], {}, []
+    xs, ys, counts = [], [], {}
     present = set(df["__y__"].unique())
-    max_tries = int(cfg.get("max_tries", 10))
     with st:
         for k, name in enumerate(class_names):
             if name not in present:
                 continue
             got, tries = [], 0
-            # CTGAN's conditional vector does not force the generated label column: keep only rows whose generated
-            # label equals the condition, and draw again (up to max_tries) until the pool is full
-            while sum(len(g) for g in got) < per and tries < max_tries:
+            while sum(len(g) for g in got) < per and tries < 5:
                 s = m.sample(per, condition_column="__y__", condition_value=name)
                 got.append(s[s["__y__"] == name])
                 tries += 1
             s = pd_concat(got).iloc[:per]
-            if len(s) == 0:
-                # no matching sample at all (very rare labelled class): fall back to the class's real labelled rows,
-                # recorded in meta["pool_fallback"] and reported
-                s = df[df["__y__"] == name]
-                fallback.append(name)
             counts[name] = int(len(s))
             xs.append(transform(s))
             ys.append(np.full(len(s), k, dtype=np.int64))
     pool = torch.as_tensor(np.concatenate(xs), device=device)
     pool_y = torch.as_tensor(np.concatenate(ys), device=device)
-    meta = {"cost": cost, "pool_cost": st.result(), "cfg": cfg, "tag": tag, "pool_counts": counts, "history": [],
-            "pool_fallback": fallback}
-    atomic_save({"pool": pool.cpu(), "pool_y": pool_y.cpu(), "meta": meta, "n_params": n_par}, path)
+    meta = {"cost": cost, "pool_cost": st.result(), "cfg": cfg, "tag": tag, "pool_counts": counts, "history": []}
+    torch.save({"pool": pool.cpu(), "pool_y": pool_y.cpu(), "meta": meta, "n_params": n_par}, path)
     return PoolGen(pool, pool_y, K, meta, n_par)
 
 

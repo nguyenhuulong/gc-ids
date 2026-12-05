@@ -136,7 +136,7 @@ def generator_quality(gen: GenWrapper, X: torch.Tensor, y: torch.Tensor, class_n
         R, F_ = R[sel], F_[sel]
     overall = {"n": int(len(R)), **_one(R, F_, do_c2st)}
     keys = [k for k in overall if k != "n"]
-    macro = {k: float(np.nanmean([v.get(k, np.nan) for v in per.values()])) for k in keys}
+    macro = {k: float(np.nanmean([v[k] for v in per.values()])) for k in keys}
     return {"overall": overall, "macro_mean": macro, "per_class": per}
 
 

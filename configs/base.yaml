@@ -48,30 +48,13 @@ gan:
   finetune_scope: all       # all | minority   (paper text says all, design notes say minority; both are run)
   sampling_power: 0.5
   snapshots: [1000, 2000, 5000, 10000, 20000]
-ctgan:               # revision round 2: CTGAN (Xu et al. 2019) as a stronger, table-specific conditional generator
+ctgan:               # CTGAN (Xu et al. 2019) as a stronger, table-specific conditional generator
   epochs: 100        # 100 epochs x ~100k rows ~ 10M samples, comparable to the cGAN budget of fast.yaml (8000 it x 256 x 5)
   batch: 500
   gen_dim: [256, 256]
   dis_dim: [256, 256]
   pac: 10
   pool_per_class: 10000
-ddpm:                # revision round 2: Gaussian DDPM on the preprocessed vector (TabDDPM-style), MLP-residual denoiser
-  T: 1000
-  steps: 30000       # training steps (batch 1024)
-  batch: 1024
-  hidden: 512
-  blocks: 4
-  emb: 128
-  lr: 0.001
-  p_uncond: 0.1      # classifier-free dropout of the class token
-  sampling_power: 0.5
-  sample_steps: 50   # DDIM steps when filling the per-class pool
-  guidance: 1.0      # 1.0 = plain conditional sampling (no guidance tuning)
-  pool_per_class: 10000
-  edit_frac: 0.25    # G-DDPM-edit: t* = 0.25 T
-  edit_steps: 50
-  ckpt_every: 5000
-labels: {fraction: 1.0, min_per_class: 5, scale_epochs: true, max_epochs: 1000}   # label-scarce protocol (fraction < 1)
 eval: {n_eval: 20000, c2st: true, save_emb_seeds: [42], emb_save_n: 5000}
 baseline:
   LightGBM: {n_estimators: 1000, lr: 0.05, num_leaves: 63, early_stopping: 50}
@@ -98,9 +81,5 @@ variants:
   GenQ-GAN: {method: GenQ-GAN}
   C2-CTGAN: {method: C2-CTGAN}
   GenQ-CTGAN: {method: GenQ-CTGAN}
-  C2-DDPM: {method: C2-DDPM}
-  GenQ-DDPM: {method: GenQ-DDPM}
-  G-DDPM-edit: {method: G-DDPM-edit}
-  G-VAE-recon: {method: G-VAE-recon}
 run_list: [S0, S1, C1, C1b-noise, C1b-mixup, C2-VAE, C2-GAN, SupCon, C3-realpair, GC-mask-GAN, GC-mask-VAE, SCARF,
            LightGBM, FT-Transformer, GenQ-VAE, GenQ-GAN]

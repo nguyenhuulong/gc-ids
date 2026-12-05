@@ -1,4 +1,4 @@
-"""Real-versus-generated figures (Reviewer 1, comment 3).
+"""Real-versus-generated figures (Fig. 3 of the article).
 
 Needs the cached generators of a finished run (cache/gen/*.pt) and the dataset. Run on the GPU machine:
 

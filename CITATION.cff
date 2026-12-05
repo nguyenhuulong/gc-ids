@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the associated article and this archive."
-title: "GC-IDS: code and results for 'Generative-Augmented Contrastive Representation Learning for NIDS: A Comparison of CVAE and CGAN as View Generators'"
+title: "GC-IDS: code and results for 'Generative-Augmented Contrastive Representation Learning for Network Intrusion Detection: A Comparison of CVAE and CGAN as View Generators'"
 type: software
 authors:
   - family-names: "Nguyễn"
@@ -11,17 +11,19 @@ authors:
     given-names: "Việt Hùng"
     affiliation: "Institute of Information and Communication Technology, Le Quy Don Technical University"
 license: MIT
-version: "1.0-revision"
-date-released: "2026-11-03"
+version: "2.0"
+date-released: "2026-12-03"
 repository-code: "https://github.com/nguyenhuulong/gc-ids"
 url: "https://github.com/nguyenhuulong/gc-ids"
-doi: "10.5281/zenodo.23907847"
+doi: "10.5281/zenodo.23907846"
 keywords:
   - network intrusion detection
   - contrastive learning
   - conditional VAE
   - conditional GAN
+  - CTGAN
+  - distribution shift
   - NSL-KDD
   - UNSW-NB15
   - tabular data
-abstract: "Code, configurations and raw result archives for a comparison of conditional VAE and conditional WGAN-GP as view generators in generative-augmented contrastive pretraining for network intrusion detection, evaluated on NSL-KDD and UNSW-NB15. The first submission's code was not preserved; all reported numbers come from this clean PyTorch re-implementation."
+abstract: "Code, configurations, raw results and analysis scripts for a comparison of a conditional VAE and a conditional WGAN-GP (with CTGAN as a stronger tabular reference) as view generators in generative-augmented contrastive pretraining for network intrusion detection, with label-role controls, evaluated on NSL-KDD and UNSW-NB15, including KDDTest-21, unseen attack subtypes and cross-dataset transfer. All numbers of the article are recomputed from the archived raw results by the scripts in analysis/."

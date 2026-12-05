@@ -84,22 +84,8 @@ def read_jsonl(path: str | Path) -> list[dict]:
         for line in f:
             line = line.strip()
             if line:
-                try:
-                    out.append(json.loads(line))
-                except json.JSONDecodeError:   # a line cut off by a killed process: ignore it (the job is re-run)
-                    continue
+                out.append(json.loads(line))
     return out
-
-
-def atomic_save(obj: Any, path: str | Path) -> None:
-    """torch.save to a temporary file, then rename: a killed process never leaves a corrupt cache file, and two
-    workers writing the same cache entry cannot interleave."""
-    import os
-    import torch
-    path = Path(path)
-    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-    torch.save(obj, tmp)
-    os.replace(tmp, path)
 
 
 def done_keys(path: str | Path, fields: Iterable[str] = ("dataset", "seed", "variant")) -> set[tuple]:

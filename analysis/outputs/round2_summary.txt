@@ -1,0 +1,45 @@
+Table 10 (C2-CTGAN minus ...; Holm-adjusted t / W)
+  NSL-KDD   C2-GAN      +0.037 (+0.015 to +0.057) 0.020 / 0.027 | +0.077 (+0.032 to +0.116) 0.017 / 0.027 | TOST p 0.918
+  NSL-KDD   C3-realpair +0.040 (+0.027 to +0.052) < 0.001 / 0.012 | +0.098 (+0.070 to +0.126) < 0.001 / 0.006 | TOST p 0.993
+  NSL-KDD   C1b-noise   +0.009 (-0.010 to +0.028) 0.420 / 0.695 | -0.045 (-0.074 to -0.016) 0.018 / 0.027 | TOST p 0.146
+  UNSW-NB15 C2-GAN      +0.016 (+0.011 to +0.020) < 0.001 / 0.006 | +0.017 (+0.012 to +0.022) < 0.001 / 0.006 | TOST p 0.051
+  UNSW-NB15 C3-realpair -0.006 (-0.010 to -0.001) 0.039 / 0.084 | +0.002 (-0.006 to +0.011) 0.672 / 1.000 | TOST p < 0.001
+  UNSW-NB15 C1b-noise   +0.036 (+0.030 to +0.044) < 0.001 / 0.006 | +0.018 (+0.013 to +0.024) < 0.001 / 0.006 | TOST p 0.999
+  C2-CTGAN mean Macro-F1: NSL-KDD 0.587, UNSW-NB15 0.390
+  NSL-KDD vs C1     0.614, diff -0.028, Holm t p 0.015
+  NSL-KDD vs SCARF  0.637, diff -0.051, Holm t p 0.002
+  nslkdd CTGAN: MMD2 0.0083 precision 0.38 recall 0.94 | training 3634 s | pools {'Normal': [10000, 10000], 'DoS': [10000, 10000], 'Probe': [7899, 10000], 'R2L': [881, 4041], 'U2R': [90, 351]}
+  unswnb15 CTGAN: MMD2 0.0113 precision 0.49 recall 0.93 | training 5028 s | pools {'Normal': [8698, 10000], 'Analysis': [528, 1988], 'Backdoor': [1023, 2724], 'DoS': [4496, 10000], 'Exploits': [10000, 10000], 'Fuzzers': [2470, 7190], 'Generic': [994, 3673], 'Reconnaissance': [1434, 4067], 'Shellcode': [74, 539], 'Worms': [12, 52]}
+  NSL-KDD C2-CTGAN run 3984 s; ratio to C2-GAN 3.8, to C1b-noise 16.8
+Table 11
+  S0           0.598 0.510 0.825 0.485 -0.340
+  LightGBM     0.546 0.454 0.774 0.353 -0.421
+  C1           0.614 0.521 0.929 0.603 -0.326
+  C1b-noise    0.578 0.471 0.853 0.468 -0.385
+  SCARF        0.637 0.538 0.918 0.388 -0.529
+  C2-VAE       0.557 0.463 0.770 0.434 -0.337
+  C2-GAN       0.549 0.450 0.762 0.413 -0.348
+  C2-CTGAN     0.587 0.488 0.803 0.491 -0.312
+  SupCon       0.548 0.452 0.759 0.430 -0.329
+  C3-realpair  0.546 0.448 0.772 0.449 -0.322
+  GC-mask-GAN  0.545 0.445 0.758 0.447 -0.311
+  gap label-aware -0.333 vs label-free -0.413: diff +0.080 (+0.051 to +0.113), t p < 0.001, W p 0.002
+Table 12 (in-domain / target)
+  S0           0.861+-0.011 0.380+-0.014 | 0.860+-0.030 0.185+-0.067
+  LightGBM     0.826+-0.010 0.331+-0.001 | 0.903+-0.001 0.384+-0.015
+  C1           0.820+-0.016 0.475+-0.054 | 0.859+-0.008 0.443+-0.098
+  C1b-noise    0.841+-0.017 0.364+-0.067 | 0.835+-0.008 0.282+-0.050
+  SCARF        0.815+-0.013 0.501+-0.006 | 0.852+-0.008 0.335+-0.085
+  C2-VAE       0.864+-0.018 0.380+-0.056 | 0.850+-0.007 0.318+-0.030
+  C2-GAN       0.834+-0.013 0.455+-0.046 | 0.857+-0.008 0.343+-0.089
+  C2-CTGAN     0.842+-0.012 0.464+-0.059 | 0.858+-0.010 0.328+-0.062
+  SupCon       0.857+-0.010 0.399+-0.052 | 0.856+-0.007 0.345+-0.050
+  C3-realpair  0.857+-0.007 0.384+-0.052 | 0.854+-0.005 0.317+-0.057
+  x_nslkdd2unswnb15 Kendall tau -0.38 (p 0.16); target balanced acc 0.43-0.57; max Holm p of drops 0.020
+    C2-GAN - C3-realpair +0.071  t 0.023 (Holm 0.029)  W 0.064 (Holm 0.064)
+    C2-GAN - C1b-noise   +0.091  t 0.014 (Holm 0.029)  W 0.014 (Holm 0.027)
+    C2-GAN - LightGBM    +0.124  t < 0.001 (Holm < 0.001)  W 0.002 (Holm 0.006)
+  x_unswnb152nslkdd Kendall tau 0.33 (p 0.22); target balanced acc 0.19-0.49; max Holm p of drops 0.020
+    C2-GAN - C3-realpair +0.026  t 0.492 (Holm 0.492)  W 0.432 (Holm 0.465)
+    C2-GAN - C1b-noise   +0.062  t 0.099 (Holm 0.298)  W 0.105 (Holm 0.316)
+    C2-GAN - LightGBM    -0.041  t 0.184 (Holm 0.368)  W 0.232 (Holm 0.465)
