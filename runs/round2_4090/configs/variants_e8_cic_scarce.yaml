@@ -1,0 +1,53 @@
+cache_dir: runs/round2_4090/cache
+results_dir: runs/round2_4090/results
+variants:
+  C1@lab0.01:
+    labels: &id001
+      fraction: 0.01
+    method: C1
+  C1@lab0.05:
+    labels: &id002
+      fraction: 0.05
+    method: C1
+  C2-DDPM@lab0.01:
+    labels: *id001
+    method: C2-DDPM
+  C2-DDPM@lab0.05:
+    labels: *id002
+    method: C2-DDPM
+  C2-GAN@lab0.01:
+    labels: *id001
+    method: C2-GAN
+  C2-GAN@lab0.05:
+    labels: *id002
+    method: C2-GAN
+  C3-realpair@lab0.01:
+    labels: *id001
+    method: C3-realpair
+  C3-realpair@lab0.05:
+    labels: *id002
+    method: C3-realpair
+  G-DDPM-edit@lab0.01:
+    labels: *id001
+    method: G-DDPM-edit
+  G-DDPM-edit@lab0.05:
+    labels: *id002
+    method: G-DDPM-edit
+  LightGBM@lab0.01:
+    labels: *id001
+    method: LightGBM
+  LightGBM@lab0.05:
+    labels: *id002
+    method: LightGBM
+  S0@lab0.01:
+    labels: *id001
+    method: S0
+  S0@lab0.05:
+    labels: *id002
+    method: S0
+  SCARF@lab0.01:
+    labels: *id001
+    method: SCARF
+  SCARF@lab0.05:
+    labels: *id002
+    method: SCARF

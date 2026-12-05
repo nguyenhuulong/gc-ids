@@ -1,0 +1,456 @@
+17:46:43 INFO dataset=unswnb15 seeds=[123, 789, 2024] variants=['S0', 'S1', 'C1', 'C1b-noise', 'C1b-mixup', 'C2-VAE', 'C2-GAN', 'SupCon', 'C3-realpair', 'GC-mask-GAN', 'GC-mask-VAE', 'SCARF', 'LightGBM', 'FT-Transformer', 'GenQ-VAE', 'GenQ-GAN'] device=cuda
+17:46:45 WARNING UNSW-NB15 partition files are swapped; using train 175,341 / test 82,332
+17:46:46 INFO UNSW-NB15 raw feature count (without id/label/attack_cat): 42
+17:46:47 INFO 
+         class  train   val  test  train_share  rare  dataset  feature_dim  raw_features
+        Normal  44800 11200 37000     0.319379 False unswnb15          192            42
+      Analysis   1600   400   677     0.011406  True unswnb15          192            42
+      Backdoor   1397   349   583     0.009959  True unswnb15          192            42
+           DoS   9811  2453  4089     0.069943 False unswnb15          192            42
+      Exploits  26714  6679 11132     0.190444 False unswnb15          192            42
+       Fuzzers  14547  3637  6062     0.103706 False unswnb15          192            42
+       Generic  32000  8000 18871     0.228128 False unswnb15          192            42
+Reconnaissance   8393  2098  3496     0.059834 False unswnb15          192            42
+     Shellcode    906   227   378     0.006459  True unswnb15          192            42
+         Worms    104    26    44     0.000741  True unswnb15          192            42
+17:49:09 INFO DONE unswnb15 s123 S0                 macroF1=0.3983 G=0.3533 (142s)
+17:49:09 INFO training gan generator for unswnb15 seed 123 (tag b35e4b)
+/kaggle/working/gc-ids/gcids/generators.py:213: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  hist.append({"iter": it, "loss_d": float(loss_d), "loss_g": float(loss_g), "phase": phase})
+17:50:11 INFO cGAN it 800/8000 phase 1 d -0.743 g 0.331
+17:51:18 INFO cGAN it 1600/8000 phase 1 d -0.526 g 0.882
+17:52:23 INFO cGAN it 2400/8000 phase 1 d -0.366 g 0.613
+17:53:27 INFO cGAN it 3200/8000 phase 1 d -0.289 g 0.560
+17:54:33 INFO cGAN it 4000/8000 phase 1 d -0.299 g 0.760
+17:55:34 INFO cGAN it 4800/8000 phase 2 d -0.327 g -0.009
+17:56:34 INFO cGAN it 5600/8000 phase 2 d -0.262 g 0.204
+17:57:34 INFO cGAN it 6400/8000 phase 2 d -0.317 g 0.120
+17:58:39 INFO cGAN it 7200/8000 phase 2 d -0.322 g 0.468
+17:59:45 INFO cGAN it 8000/8000 phase 2 d -0.330 g 0.060
+18:02:16 INFO DONE unswnb15 s123 S1                 macroF1=0.4260 G=0.0000 (788s)
+18:02:21 INFO C1 ep 0 loss~4.9967
+18:02:42 INFO C1 ep 5 loss~4.6347
+18:03:04 INFO C1 ep 10 loss~4.5984
+18:03:25 INFO C1 ep 15 loss~4.5762
+18:03:46 INFO C1 ep 20 loss~4.5618
+18:04:08 INFO C1 ep 25 loss~4.5548
+18:04:30 INFO C1 ep 30 loss~4.5412
+18:04:51 INFO C1 ep 35 loss~4.5461
+18:05:10 INFO C1 ep 40 loss~4.5388
+18:05:30 INFO C1 ep 45 loss~4.5245
+18:05:46 INFO C1 ep 49 loss~4.5326
+18:06:58 INFO DONE unswnb15 s123 C1                 macroF1=0.3583 G=0.3926 (282s)
+18:07:02 INFO C1b-noise ep 0 loss~4.6707
+18:07:22 INFO C1b-noise ep 5 loss~4.4257
+18:07:42 INFO C1b-noise ep 10 loss~4.4240
+18:08:05 INFO C1b-noise ep 15 loss~4.4174
+18:08:25 INFO C1b-noise ep 20 loss~4.4162
+18:08:50 INFO C1b-noise ep 25 loss~4.4198
+18:09:12 INFO C1b-noise ep 30 loss~4.4126
+18:09:33 INFO C1b-noise ep 35 loss~4.4143
+18:09:54 INFO C1b-noise ep 40 loss~4.4127
+18:10:16 INFO C1b-noise ep 45 loss~4.4081
+18:10:33 INFO C1b-noise ep 49 loss~4.4133
+18:11:52 INFO DONE unswnb15 s123 C1b-noise          macroF1=0.3613 G=0.4366 (293s)
+18:11:57 INFO C1b-mixup ep 0 loss~4.6718
+18:12:21 INFO C1b-mixup ep 5 loss~4.4201
+18:12:45 INFO C1b-mixup ep 10 loss~4.4131
+18:13:08 INFO C1b-mixup ep 15 loss~4.4155
+18:13:31 INFO C1b-mixup ep 20 loss~4.4039
+18:13:53 INFO C1b-mixup ep 25 loss~4.4042
+18:14:18 INFO C1b-mixup ep 30 loss~4.3951
+18:14:42 INFO C1b-mixup ep 35 loss~4.3938
+18:15:06 INFO C1b-mixup ep 40 loss~4.3973
+18:15:29 INFO C1b-mixup ep 45 loss~4.3974
+18:15:48 INFO C1b-mixup ep 49 loss~4.3932
+18:17:03 INFO DONE unswnb15 s123 C1b-mixup          macroF1=0.3535 G=0.4401 (311s)
+18:17:03 INFO training vae generator for unswnb15 seed 123 (tag 8d0d9f)
+18:17:05 INFO cVAE ep 0 loss 3.589 rec 3.353 kl 1.177
+18:17:50 INFO cVAE ep 20 loss 2.116 rec 2.108 kl 0.002
+18:18:35 INFO cVAE ep 40 loss 2.111 rec 2.109 kl 0.000
+18:19:19 INFO cVAE ep 60 loss 2.111 rec 2.110 kl 0.000
+18:20:04 INFO cVAE ep 80 loss 2.121 rec 2.120 kl 0.000
+18:20:45 INFO cVAE ep 99 loss 2.110 rec 2.110 kl 0.000
+18:20:50 INFO C2-VAE ep 0 loss~5.3825
+18:21:14 INFO C2-VAE ep 5 loss~5.2615
+18:21:39 INFO C2-VAE ep 10 loss~5.2549
+18:22:05 INFO C2-VAE ep 15 loss~5.2688
+18:22:31 INFO C2-VAE ep 20 loss~5.2517
+18:22:57 INFO C2-VAE ep 25 loss~5.2366
+18:23:25 INFO C2-VAE ep 30 loss~5.2480
+18:23:52 INFO C2-VAE ep 35 loss~5.2316
+18:24:18 INFO C2-VAE ep 40 loss~5.2681
+18:24:45 INFO C2-VAE ep 45 loss~5.2420
+18:25:05 INFO C2-VAE ep 49 loss~5.2601
+18:26:22 INFO DONE unswnb15 s123 C2-VAE             macroF1=0.3963 G=0.5228 (559s)
+18:26:27 INFO C2-GAN ep 0 loss~5.4573
+18:26:53 INFO C2-GAN ep 5 loss~5.3342
+18:27:18 INFO C2-GAN ep 10 loss~5.3081
+18:27:43 INFO C2-GAN ep 15 loss~5.3227
+18:28:07 INFO C2-GAN ep 20 loss~5.3020
+18:28:36 INFO C2-GAN ep 25 loss~5.2869
+18:29:02 INFO C2-GAN ep 30 loss~5.2941
+18:29:29 INFO C2-GAN ep 35 loss~5.2821
+18:29:55 INFO C2-GAN ep 40 loss~5.3043
+18:30:18 INFO C2-GAN ep 45 loss~5.2808
+18:30:38 INFO C2-GAN ep 49 loss~5.2955
+18:31:49 INFO DONE unswnb15 s123 C2-GAN             macroF1=0.3701 G=0.4047 (327s)
+18:31:53 INFO SupCon ep 0 loss~5.4958
+18:32:15 INFO SupCon ep 5 loss~5.4245
+18:32:36 INFO SupCon ep 10 loss~5.4074
+18:32:57 INFO SupCon ep 15 loss~5.4191
+18:33:18 INFO SupCon ep 20 loss~5.4006
+18:33:39 INFO SupCon ep 25 loss~5.3848
+18:34:00 INFO SupCon ep 30 loss~5.3948
+18:34:23 INFO SupCon ep 35 loss~5.3780
+18:34:46 INFO SupCon ep 40 loss~5.4116
+18:35:11 INFO SupCon ep 45 loss~5.3882
+18:35:30 INFO SupCon ep 49 loss~5.4105
+18:36:45 INFO DONE unswnb15 s123 SupCon             macroF1=0.3797 G=0.3798 (296s)
+18:36:50 INFO C3-realpair ep 0 loss~5.4847
+18:37:14 INFO C3-realpair ep 5 loss~5.4187
+18:37:37 INFO C3-realpair ep 10 loss~5.4330
+18:37:59 INFO C3-realpair ep 15 loss~5.4122
+18:38:20 INFO C3-realpair ep 20 loss~5.4113
+18:38:43 INFO C3-realpair ep 25 loss~5.4196
+18:39:05 INFO C3-realpair ep 30 loss~5.3974
+18:39:27 INFO C3-realpair ep 35 loss~5.3823
+18:39:49 INFO C3-realpair ep 40 loss~5.4234
+18:40:11 INFO C3-realpair ep 45 loss~5.4049
+18:40:29 INFO C3-realpair ep 49 loss~5.4075
+18:41:44 INFO DONE unswnb15 s123 C3-realpair        macroF1=0.3918 G=0.4893 (299s)
+18:41:49 INFO GC-mask-GAN ep 0 loss~4.4130
+18:42:18 INFO GC-mask-GAN ep 5 loss~4.2481
+18:42:45 INFO GC-mask-GAN ep 10 loss~4.1527
+18:43:14 INFO GC-mask-GAN ep 15 loss~4.2139
+18:43:40 INFO GC-mask-GAN ep 20 loss~4.2057
+18:44:07 INFO GC-mask-GAN ep 25 loss~4.1349
+18:44:36 INFO GC-mask-GAN ep 30 loss~4.1176
+18:45:04 INFO GC-mask-GAN ep 35 loss~4.0739
+18:45:31 INFO GC-mask-GAN ep 40 loss~4.1605
+18:45:57 INFO GC-mask-GAN ep 45 loss~4.1227
+18:46:19 INFO GC-mask-GAN ep 49 loss~4.1693
+18:47:36 INFO DONE unswnb15 s123 GC-mask-GAN        macroF1=0.3703 G=0.4345 (352s)
+18:47:41 INFO GC-mask-VAE ep 0 loss~4.2658
+18:48:08 INFO GC-mask-VAE ep 5 loss~4.1149
+18:48:33 INFO GC-mask-VAE ep 10 loss~4.0355
+18:49:00 INFO GC-mask-VAE ep 15 loss~4.1184
+18:49:27 INFO GC-mask-VAE ep 20 loss~4.1117
+18:49:54 INFO GC-mask-VAE ep 25 loss~4.0429
+18:50:20 INFO GC-mask-VAE ep 30 loss~4.0396
+18:50:46 INFO GC-mask-VAE ep 35 loss~3.9937
+18:51:11 INFO GC-mask-VAE ep 40 loss~4.0842
+18:51:36 INFO GC-mask-VAE ep 45 loss~4.0547
+18:51:58 INFO GC-mask-VAE ep 49 loss~4.1053
+18:53:14 INFO DONE unswnb15 s123 GC-mask-VAE        macroF1=0.3760 G=0.4811 (339s)
+18:53:19 INFO SCARF ep 0 loss~5.4315
+18:53:42 INFO SCARF ep 5 loss~5.2270
+18:54:04 INFO SCARF ep 10 loss~5.1555
+18:54:26 INFO SCARF ep 15 loss~5.1283
+18:54:48 INFO SCARF ep 20 loss~5.1051
+18:55:09 INFO SCARF ep 25 loss~5.0899
+18:55:28 INFO SCARF ep 30 loss~5.0844
+18:55:47 INFO SCARF ep 35 loss~5.0748
+18:56:06 INFO SCARF ep 40 loss~5.0804
+18:56:25 INFO SCARF ep 45 loss~5.0600
+18:56:40 INFO SCARF ep 49 loss~5.0607
+18:57:51 INFO DONE unswnb15 s123 SCARF              macroF1=0.3752 G=0.3683 (277s)
+/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+19:27:55 INFO DONE unswnb15 s123 LightGBM           macroF1=0.5175 G=0.5536 (1803s)
+19:45:55 INFO DONE unswnb15 s123 FT-Transformer     macroF1=0.4155 G=0.3460 (1081s)
+19:46:27 INFO DONE unswnb15 s123 GenQ-VAE           macroF1=nan G=nan (32s)
+19:47:29 INFO DONE unswnb15 s123 GenQ-GAN           macroF1=nan G=nan (62s)
+19:49:31 INFO DONE unswnb15 s789 S0                 macroF1=0.4100 G=0.0000 (120s)
+19:49:31 INFO training gan generator for unswnb15 seed 789 (tag b35e4b)
+19:50:13 INFO cGAN it 800/8000 phase 1 d -0.756 g -0.261
+19:50:51 INFO cGAN it 1600/8000 phase 1 d -0.396 g 0.984
+19:51:30 INFO cGAN it 2400/8000 phase 1 d -0.341 g 0.251
+19:52:09 INFO cGAN it 3200/8000 phase 1 d -0.298 g 0.444
+19:52:48 INFO cGAN it 4000/8000 phase 1 d -0.275 g 0.846
+19:53:27 INFO cGAN it 4800/8000 phase 2 d -0.252 g 0.414
+19:54:05 INFO cGAN it 5600/8000 phase 2 d -0.280 g 0.410
+19:54:43 INFO cGAN it 6400/8000 phase 2 d -0.277 g 0.218
+19:55:21 INFO cGAN it 7200/8000 phase 2 d -0.201 g 0.297
+19:55:59 INFO cGAN it 8000/8000 phase 2 d -0.261 g 0.540
+19:57:40 INFO DONE unswnb15 s789 S1                 macroF1=0.4195 G=0.0000 (489s)
+19:57:43 INFO C1 ep 0 loss~4.9981
+19:57:57 INFO C1 ep 5 loss~4.6492
+19:58:12 INFO C1 ep 10 loss~4.5861
+19:58:26 INFO C1 ep 15 loss~4.5838
+19:58:39 INFO C1 ep 20 loss~4.5713
+19:58:53 INFO C1 ep 25 loss~4.5511
+19:59:06 INFO C1 ep 30 loss~4.5415
+19:59:20 INFO C1 ep 35 loss~4.5361
+19:59:34 INFO C1 ep 40 loss~4.5386
+19:59:48 INFO C1 ep 45 loss~4.5458
+19:59:58 INFO C1 ep 49 loss~4.5276
+20:00:55 INFO DONE unswnb15 s789 C1                 macroF1=0.3921 G=0.4945 (195s)
+20:00:58 INFO C1b-noise ep 0 loss~4.6698
+20:01:12 INFO C1b-noise ep 5 loss~4.4374
+20:01:27 INFO C1b-noise ep 10 loss~4.4288
+20:01:40 INFO C1b-noise ep 15 loss~4.4268
+20:01:54 INFO C1b-noise ep 20 loss~4.4241
+20:02:08 INFO C1b-noise ep 25 loss~4.4228
+20:02:22 INFO C1b-noise ep 30 loss~4.4197
+20:02:35 INFO C1b-noise ep 35 loss~4.4216
+20:02:49 INFO C1b-noise ep 40 loss~4.4201
+20:03:03 INFO C1b-noise ep 45 loss~4.4149
+20:03:14 INFO C1b-noise ep 49 loss~4.4126
+20:04:09 INFO DONE unswnb15 s789 C1b-noise          macroF1=0.3431 G=0.3495 (194s)
+20:04:12 INFO C1b-mixup ep 0 loss~4.6777
+20:04:28 INFO C1b-mixup ep 5 loss~4.4403
+20:04:44 INFO C1b-mixup ep 10 loss~4.4250
+20:04:59 INFO C1b-mixup ep 15 loss~4.4236
+20:05:15 INFO C1b-mixup ep 20 loss~4.4268
+20:05:30 INFO C1b-mixup ep 25 loss~4.4071
+20:05:46 INFO C1b-mixup ep 30 loss~4.4083
+20:06:02 INFO C1b-mixup ep 35 loss~4.3986
+20:06:17 INFO C1b-mixup ep 40 loss~4.3943
+20:06:33 INFO C1b-mixup ep 45 loss~4.3948
+20:06:45 INFO C1b-mixup ep 49 loss~4.4000
+20:07:39 INFO DONE unswnb15 s789 C1b-mixup          macroF1=0.3493 G=0.3721 (210s)
+20:07:40 INFO training vae generator for unswnb15 seed 789 (tag 8d0d9f)
+20:07:41 INFO cVAE ep 0 loss 3.600 rec 3.370 kl 1.151
+20:08:11 INFO cVAE ep 20 loss 2.125 rec 2.112 kl 0.003
+20:08:40 INFO cVAE ep 40 loss 2.119 rec 2.116 kl 0.001
+20:09:09 INFO cVAE ep 60 loss 2.112 rec 2.111 kl 0.000
+20:09:38 INFO cVAE ep 80 loss 2.120 rec 2.119 kl 0.000
+20:10:05 INFO cVAE ep 99 loss 2.116 rec 2.115 kl 0.000
+20:10:08 INFO C2-VAE ep 0 loss~5.3786
+20:10:25 INFO C2-VAE ep 5 loss~5.2479
+20:10:40 INFO C2-VAE ep 10 loss~5.2772
+20:10:56 INFO C2-VAE ep 15 loss~5.2518
+20:11:12 INFO C2-VAE ep 20 loss~5.2686
+20:11:28 INFO C2-VAE ep 25 loss~5.2547
+20:11:44 INFO C2-VAE ep 30 loss~5.2556
+20:12:00 INFO C2-VAE ep 35 loss~5.2524
+20:12:16 INFO C2-VAE ep 40 loss~5.2623
+20:12:32 INFO C2-VAE ep 45 loss~5.2610
+20:12:45 INFO C2-VAE ep 49 loss~5.2636
+20:13:40 INFO DONE unswnb15 s789 C2-VAE             macroF1=0.3838 G=0.4133 (361s)
+20:13:44 INFO C2-GAN ep 0 loss~5.4793
+20:14:01 INFO C2-GAN ep 5 loss~5.3363
+20:14:18 INFO C2-GAN ep 10 loss~5.3452
+20:14:34 INFO C2-GAN ep 15 loss~5.3136
+20:14:51 INFO C2-GAN ep 20 loss~5.3282
+20:15:07 INFO C2-GAN ep 25 loss~5.3158
+20:15:23 INFO C2-GAN ep 30 loss~5.2992
+20:15:40 INFO C2-GAN ep 35 loss~5.2960
+20:15:56 INFO C2-GAN ep 40 loss~5.3032
+20:16:13 INFO C2-GAN ep 45 loss~5.3059
+20:16:26 INFO C2-GAN ep 49 loss~5.2978
+20:17:21 INFO DONE unswnb15 s789 C2-GAN             macroF1=0.3722 G=0.3816 (221s)
+20:17:24 INFO SupCon ep 0 loss~5.5062
+20:17:40 INFO SupCon ep 5 loss~5.3957
+20:17:55 INFO SupCon ep 10 loss~5.4412
+20:18:10 INFO SupCon ep 15 loss~5.3952
+20:18:25 INFO SupCon ep 20 loss~5.4224
+20:18:40 INFO SupCon ep 25 loss~5.4016
+20:18:55 INFO SupCon ep 30 loss~5.4015
+20:19:09 INFO SupCon ep 35 loss~5.4010
+20:19:24 INFO SupCon ep 40 loss~5.4125
+20:19:39 INFO SupCon ep 45 loss~5.4168
+20:19:51 INFO SupCon ep 49 loss~5.4093
+20:20:47 INFO DONE unswnb15 s789 SupCon             macroF1=0.3866 G=0.5111 (206s)
+20:20:50 INFO C3-realpair ep 0 loss~5.5197
+20:21:04 INFO C3-realpair ep 5 loss~5.4236
+20:21:19 INFO C3-realpair ep 10 loss~5.4407
+20:21:34 INFO C3-realpair ep 15 loss~5.4131
+20:21:48 INFO C3-realpair ep 20 loss~5.4062
+20:22:02 INFO C3-realpair ep 25 loss~5.4091
+20:22:17 INFO C3-realpair ep 30 loss~5.4088
+20:22:31 INFO C3-realpair ep 35 loss~5.4094
+20:22:45 INFO C3-realpair ep 40 loss~5.4112
+20:22:59 INFO C3-realpair ep 45 loss~5.4081
+20:23:11 INFO C3-realpair ep 49 loss~5.4255
+20:24:05 INFO DONE unswnb15 s789 C3-realpair        macroF1=0.3894 G=0.3985 (198s)
+20:24:09 INFO GC-mask-GAN ep 0 loss~4.5033
+20:24:27 INFO GC-mask-GAN ep 5 loss~4.2399
+20:24:44 INFO GC-mask-GAN ep 10 loss~4.2300
+20:25:02 INFO GC-mask-GAN ep 15 loss~4.1853
+20:25:19 INFO GC-mask-GAN ep 20 loss~4.1480
+20:25:35 INFO GC-mask-GAN ep 25 loss~4.1868
+20:25:52 INFO GC-mask-GAN ep 30 loss~4.1087
+20:26:09 INFO GC-mask-GAN ep 35 loss~4.1536
+20:26:26 INFO GC-mask-GAN ep 40 loss~4.1440
+20:26:43 INFO GC-mask-GAN ep 45 loss~4.2230
+20:26:56 INFO GC-mask-GAN ep 49 loss~4.1697
+20:27:51 INFO DONE unswnb15 s789 GC-mask-GAN        macroF1=0.3563 G=0.4311 (226s)
+20:27:55 INFO GC-mask-VAE ep 0 loss~4.3170
+20:28:12 INFO GC-mask-VAE ep 5 loss~4.0842
+20:28:30 INFO GC-mask-VAE ep 10 loss~4.1165
+20:28:46 INFO GC-mask-VAE ep 15 loss~4.0745
+20:29:03 INFO GC-mask-VAE ep 20 loss~4.0483
+20:29:20 INFO GC-mask-VAE ep 25 loss~4.0749
+20:29:36 INFO GC-mask-VAE ep 30 loss~4.0306
+20:29:52 INFO GC-mask-VAE ep 35 loss~4.0767
+20:30:09 INFO GC-mask-VAE ep 40 loss~4.0708
+20:30:26 INFO GC-mask-VAE ep 45 loss~4.1476
+20:30:40 INFO GC-mask-VAE ep 49 loss~4.0991
+20:31:34 INFO DONE unswnb15 s789 GC-mask-VAE        macroF1=0.3808 G=0.3544 (223s)
+20:31:37 INFO SCARF ep 0 loss~5.4547
+20:31:52 INFO SCARF ep 5 loss~5.1877
+20:32:07 INFO SCARF ep 10 loss~5.1629
+20:32:21 INFO SCARF ep 15 loss~5.1248
+20:32:35 INFO SCARF ep 20 loss~5.0968
+20:32:49 INFO SCARF ep 25 loss~5.1027
+20:33:03 INFO SCARF ep 30 loss~5.0782
+20:33:17 INFO SCARF ep 35 loss~5.0675
+20:33:31 INFO SCARF ep 40 loss~5.0654
+20:33:45 INFO SCARF ep 45 loss~5.0705
+20:33:57 INFO SCARF ep 49 loss~5.0620
+20:34:53 INFO DONE unswnb15 s789 SCARF              macroF1=0.3802 G=0.3273 (198s)
+/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+20:44:24 INFO DONE unswnb15 s789 LightGBM           macroF1=0.5207 G=0.5528 (571s)
+21:02:22 INFO DONE unswnb15 s789 FT-Transformer     macroF1=0.4198 G=0.3868 (1078s)
+21:02:54 INFO DONE unswnb15 s789 GenQ-VAE           macroF1=nan G=nan (32s)
+21:03:46 INFO DONE unswnb15 s789 GenQ-GAN           macroF1=nan G=nan (52s)
+21:05:54 INFO DONE unswnb15 s2024 S0                 macroF1=0.4056 G=0.2988 (126s)
+21:05:54 INFO training gan generator for unswnb15 seed 2024 (tag b35e4b)
+21:06:36 INFO cGAN it 800/8000 phase 1 d -0.699 g -0.601
+21:07:15 INFO cGAN it 1600/8000 phase 1 d -0.476 g 0.367
+21:07:54 INFO cGAN it 2400/8000 phase 1 d -0.309 g -0.471
+21:08:34 INFO cGAN it 3200/8000 phase 1 d -0.311 g -0.096
+21:09:14 INFO cGAN it 4000/8000 phase 1 d -0.245 g 0.181
+21:09:54 INFO cGAN it 4800/8000 phase 2 d -0.279 g -0.365
+21:10:34 INFO cGAN it 5600/8000 phase 2 d -0.258 g -0.322
+21:11:12 INFO cGAN it 6400/8000 phase 2 d -0.249 g -0.240
+21:11:51 INFO cGAN it 7200/8000 phase 2 d -0.249 g 0.025
+21:12:29 INFO cGAN it 8000/8000 phase 2 d -0.229 g 0.129
+21:14:11 INFO DONE unswnb15 s2024 S1                 macroF1=0.4452 G=0.0000 (496s)
+21:14:14 INFO C1 ep 0 loss~4.9761
+21:14:28 INFO C1 ep 5 loss~4.6294
+21:14:43 INFO C1 ep 10 loss~4.5876
+21:14:56 INFO C1 ep 15 loss~4.5792
+21:15:11 INFO C1 ep 20 loss~4.5698
+21:15:24 INFO C1 ep 25 loss~4.5456
+21:15:38 INFO C1 ep 30 loss~4.5332
+21:15:52 INFO C1 ep 35 loss~4.5297
+21:16:06 INFO C1 ep 40 loss~4.5317
+21:16:20 INFO C1 ep 45 loss~4.5317
+21:16:32 INFO C1 ep 49 loss~4.5289
+21:17:28 INFO DONE unswnb15 s2024 C1                 macroF1=0.4082 G=0.4919 (197s)
+21:17:31 INFO C1b-noise ep 0 loss~4.6769
+21:17:46 INFO C1b-noise ep 5 loss~4.4258
+21:18:01 INFO C1b-noise ep 10 loss~4.4193
+21:18:15 INFO C1b-noise ep 15 loss~4.4182
+21:18:29 INFO C1b-noise ep 20 loss~4.4088
+21:18:42 INFO C1b-noise ep 25 loss~4.4095
+21:18:56 INFO C1b-noise ep 30 loss~4.4120
+21:19:09 INFO C1b-noise ep 35 loss~4.4106
+21:19:23 INFO C1b-noise ep 40 loss~4.4033
+21:19:36 INFO C1b-noise ep 45 loss~4.4051
+21:19:47 INFO C1b-noise ep 49 loss~4.4095
+21:20:44 INFO DONE unswnb15 s2024 C1b-noise          macroF1=0.3658 G=0.3741 (196s)
+21:20:47 INFO C1b-mixup ep 0 loss~4.6722
+21:21:04 INFO C1b-mixup ep 5 loss~4.4208
+21:21:20 INFO C1b-mixup ep 10 loss~4.4154
+21:21:37 INFO C1b-mixup ep 15 loss~4.4181
+21:21:53 INFO C1b-mixup ep 20 loss~4.4033
+21:22:09 INFO C1b-mixup ep 25 loss~4.4044
+21:22:24 INFO C1b-mixup ep 30 loss~4.4014
+21:22:40 INFO C1b-mixup ep 35 loss~4.3968
+21:22:56 INFO C1b-mixup ep 40 loss~4.3902
+21:23:12 INFO C1b-mixup ep 45 loss~4.3971
+21:23:24 INFO C1b-mixup ep 49 loss~4.4036
+21:24:20 INFO DONE unswnb15 s2024 C1b-mixup          macroF1=0.3510 G=0.3361 (216s)
+21:24:20 INFO training vae generator for unswnb15 seed 2024 (tag 8d0d9f)
+21:24:22 INFO cVAE ep 0 loss 3.577 rec 3.336 kl 1.202
+21:24:53 INFO cVAE ep 20 loss 2.127 rec 2.119 kl 0.002
+21:25:23 INFO cVAE ep 40 loss 2.122 rec 2.121 kl 0.000
+21:25:52 INFO cVAE ep 60 loss 2.125 rec 2.124 kl 0.000
+21:26:21 INFO cVAE ep 80 loss 2.123 rec 2.123 kl 0.000
+21:26:49 INFO cVAE ep 99 loss 2.123 rec 2.122 kl 0.000
+21:26:52 INFO C2-VAE ep 0 loss~5.3745
+21:27:08 INFO C2-VAE ep 5 loss~5.2658
+21:27:24 INFO C2-VAE ep 10 loss~5.2506
+21:27:40 INFO C2-VAE ep 15 loss~5.2653
+21:27:56 INFO C2-VAE ep 20 loss~5.2705
+21:28:12 INFO C2-VAE ep 25 loss~5.2461
+21:28:28 INFO C2-VAE ep 30 loss~5.2322
+21:28:45 INFO C2-VAE ep 35 loss~5.2501
+21:29:00 INFO C2-VAE ep 40 loss~5.2459
+21:29:17 INFO C2-VAE ep 45 loss~5.2489
+21:29:30 INFO C2-VAE ep 49 loss~5.2596
+21:30:26 INFO DONE unswnb15 s2024 C2-VAE             macroF1=0.3836 G=0.4006 (366s)
+21:30:29 INFO C2-GAN ep 0 loss~5.4826
+21:30:46 INFO C2-GAN ep 5 loss~5.3439
+21:31:04 INFO C2-GAN ep 10 loss~5.3102
+21:31:21 INFO C2-GAN ep 15 loss~5.3257
+21:31:38 INFO C2-GAN ep 20 loss~5.3225
+21:31:54 INFO C2-GAN ep 25 loss~5.2967
+21:32:11 INFO C2-GAN ep 30 loss~5.2784
+21:32:28 INFO C2-GAN ep 35 loss~5.2972
+21:32:45 INFO C2-GAN ep 40 loss~5.2897
+21:33:01 INFO C2-GAN ep 45 loss~5.2978
+21:33:14 INFO C2-GAN ep 49 loss~5.2991
+21:34:11 INFO DONE unswnb15 s2024 C2-GAN             macroF1=0.3859 G=0.4673 (226s)
+21:34:14 INFO SupCon ep 0 loss~5.4983
+21:34:30 INFO SupCon ep 5 loss~5.4111
+21:34:46 INFO SupCon ep 10 loss~5.3882
+21:35:01 INFO SupCon ep 15 loss~5.4192
+21:35:16 INFO SupCon ep 20 loss~5.4202
+21:35:32 INFO SupCon ep 25 loss~5.3847
+21:35:47 INFO SupCon ep 30 loss~5.3710
+21:36:01 INFO SupCon ep 35 loss~5.4104
+21:36:17 INFO SupCon ep 40 loss~5.3878
+21:36:32 INFO SupCon ep 45 loss~5.4055
+21:36:44 INFO SupCon ep 49 loss~5.3995
+21:37:40 INFO DONE unswnb15 s2024 SupCon             macroF1=0.3900 G=0.3525 (209s)
+21:37:44 INFO C3-realpair ep 0 loss~5.5170
+21:37:59 INFO C3-realpair ep 5 loss~5.4195
+21:38:14 INFO C3-realpair ep 10 loss~5.4006
+21:38:29 INFO C3-realpair ep 15 loss~5.4199
+21:38:43 INFO C3-realpair ep 20 loss~5.4195
+21:38:58 INFO C3-realpair ep 25 loss~5.3987
+21:39:13 INFO C3-realpair ep 30 loss~5.3889
+21:39:28 INFO C3-realpair ep 35 loss~5.3994
+21:39:42 INFO C3-realpair ep 40 loss~5.4004
+21:39:57 INFO C3-realpair ep 45 loss~5.4102
+21:40:08 INFO C3-realpair ep 49 loss~5.4075
+21:41:04 INFO DONE unswnb15 s2024 C3-realpair        macroF1=0.3876 G=0.3801 (203s)
+21:41:08 INFO GC-mask-GAN ep 0 loss~4.4809
+21:41:26 INFO GC-mask-GAN ep 5 loss~4.2495
+21:41:43 INFO GC-mask-GAN ep 10 loss~4.1760
+21:42:01 INFO GC-mask-GAN ep 15 loss~4.2129
+21:42:18 INFO GC-mask-GAN ep 20 loss~4.1798
+21:42:35 INFO GC-mask-GAN ep 25 loss~4.1677
+21:42:53 INFO GC-mask-GAN ep 30 loss~4.1575
+21:43:10 INFO GC-mask-GAN ep 35 loss~4.1798
+21:43:28 INFO GC-mask-GAN ep 40 loss~4.0871
+21:43:45 INFO GC-mask-GAN ep 45 loss~4.1722
+21:43:59 INFO GC-mask-GAN ep 49 loss~4.1173
+21:44:54 INFO DONE unswnb15 s2024 GC-mask-GAN        macroF1=0.3981 G=0.4523 (231s)
+21:44:58 INFO GC-mask-VAE ep 0 loss~4.2829
+21:45:16 INFO GC-mask-VAE ep 5 loss~4.1057
+21:45:33 INFO GC-mask-VAE ep 10 loss~4.0677
+21:45:51 INFO GC-mask-VAE ep 15 loss~4.0989
+21:46:07 INFO GC-mask-VAE ep 20 loss~4.0864
+21:46:24 INFO GC-mask-VAE ep 25 loss~4.0673
+21:46:41 INFO GC-mask-VAE ep 30 loss~4.0663
+21:46:58 INFO GC-mask-VAE ep 35 loss~4.0882
+21:47:14 INFO GC-mask-VAE ep 40 loss~4.0046
+21:47:32 INFO GC-mask-VAE ep 45 loss~4.0874
+21:47:45 INFO GC-mask-VAE ep 49 loss~4.0429
+21:48:41 INFO DONE unswnb15 s2024 GC-mask-VAE        macroF1=0.3902 G=0.0000 (227s)
+21:48:44 INFO SCARF ep 0 loss~5.4590
+21:49:00 INFO SCARF ep 5 loss~5.2001
+21:49:15 INFO SCARF ep 10 loss~5.1565
+21:49:30 INFO SCARF ep 15 loss~5.1255
+21:49:44 INFO SCARF ep 20 loss~5.0952
+21:50:00 INFO SCARF ep 25 loss~5.1096
+21:50:14 INFO SCARF ep 30 loss~5.0622
+21:50:28 INFO SCARF ep 35 loss~5.0905
+21:50:43 INFO SCARF ep 40 loss~5.0655
+21:50:57 INFO SCARF ep 45 loss~5.0695
+21:51:08 INFO SCARF ep 49 loss~5.0709
+21:52:05 INFO DONE unswnb15 s2024 SCARF              macroF1=0.3786 G=0.3582 (204s)
+/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+22:05:40 INFO DONE unswnb15 s2024 LightGBM           macroF1=0.5150 G=0.5437 (815s)
+22:23:47 INFO DONE unswnb15 s2024 FT-Transformer     macroF1=0.4187 G=0.4122 (1088s)
+22:24:19 INFO DONE unswnb15 s2024 GenQ-VAE           macroF1=nan G=nan (32s)
+22:25:09 INFO DONE unswnb15 s2024 GenQ-GAN           macroF1=nan G=nan (50s)

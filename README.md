@@ -44,6 +44,11 @@ encoder and the min-max scaler are fitted on the 80 % training part only.
 python -m gcids.run --dataset nslkdd --config configs/base.yaml configs/nslkdd.yaml configs/fast.yaml --seeds 42 --device cuda
 python -m gcids.report --results results       # tables (CSV and LaTeX) from results/raw
 ```
+**Revision round 2** (CTGAN and diffusion generators, label-scarce and label-free experiments, CIC-IDS2017,
+three-dataset shift, full budget, sensitivity; pre-registered in `PREREG.md`): one command on a GPU machine,
+`bash run_all.sh --data ~/datasets` (see `RUN_4090.md`; Vietnamese guide `HUONG_DAN_4090.md`). The Kaggle runs of
+round 2 are in `results_archive/round2_kaggle_A` and `_B`; the analysis is `analysis/calc_round2.py`.
+
 Runs are resumable: a finished (dataset, seed, variant) is skipped; results are appended to `results/raw/*.jsonl`.
 `--variants` selects variants, `--shard i/n` splits the seeds over processes, `--out` chooses the result file.
 `REPRODUCE.md` lists the exact commands behind each file of `results_archive/`.

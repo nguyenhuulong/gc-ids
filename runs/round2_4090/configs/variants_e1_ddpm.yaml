@@ -1,0 +1,15 @@
+cache_dir: runs/round2_4090/cache
+results_dir: runs/round2_4090/results
+variants:
+  C2-DDPM:
+    method: C2-DDPM
+  C2-GAN:
+    method: C2-GAN
+  C3-realpair:
+    method: C3-realpair
+  GenQ-DDPM:
+    method: GenQ-DDPM
+  GenQ-GAN:
+    method: GenQ-GAN
+  SupCon:
+    method: SupCon

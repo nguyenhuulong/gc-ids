@@ -1,0 +1,353 @@
+[waibqp_g1_2] 19:41:07 start e3_scarce__unswnb15__lab0.2__42 (14 variants)
+19:41:09 INFO dataset=unswnb15 seeds=[42] variants=['S0@lab0.2', 'LightGBM@lab0.2', 'C1@lab0.2', 'C1b-noise@lab0.2', 'SCARF@lab0.2', 'G-DDPM-edit@lab0.2', 'G-VAE-recon@lab0.2', 'SupCon@lab0.2', 'C3-realpair@lab0.2', 'C2-GAN@lab0.2', 'C2-DDPM@lab0.2', 'C2-VAE@lab0.2', 'S1@lab0.2', 'C2-CTGAN@lab0.2'] device=cuda
+19:41:10 WARNING UNSW-NB15 partition files are swapped (training-set.csv has 82,332 rows); swapping to the paper's convention: train 175,341 / test 82,332
+19:41:10 INFO UNSW-NB15 raw feature count (without id/label/attack_cat): 42
+19:41:11 INFO 
+         class  train   val  test  train_share  rare  dataset  feature_dim  raw_features
+        Normal  44800 11200 37000     0.319379 False unswnb15          192            42
+      Analysis   1600   400   677     0.011406  True unswnb15          192            42
+      Backdoor   1397   349   583     0.009959  True unswnb15          192            42
+           DoS   9811  2453  4089     0.069943 False unswnb15          192            42
+      Exploits  26714  6679 11132     0.190444 False unswnb15          192            42
+       Fuzzers  14547  3637  6062     0.103706 False unswnb15          192            42
+       Generic  32000  8000 18871     0.228128 False unswnb15          192            42
+Reconnaissance   8393  2098  3496     0.059834 False unswnb15          192            42
+     Shellcode    906   227   378     0.006459  True unswnb15          192            42
+         Worms    104    26    44     0.000741  True unswnb15          192            42
+19:42:28 INFO DONE unswnb15 s42 S0@lab0.2          macroF1=0.3939 G=0.4689 (77s)
+/home/aibqp/miniconda3/lib/python3.12/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+00:19:10 INFO DONE unswnb15 s42 LightGBM@lab0.2    macroF1=0.4772 G=0.4988 (16602s)
+00:20:00 INFO DONE unswnb15 s42 C1@lab0.2          macroF1=0.3918 G=0.4779 (50s)
+00:20:53 INFO DONE unswnb15 s42 C1b-noise@lab0.2   macroF1=0.3663 G=0.4604 (54s)
+00:21:44 INFO DONE unswnb15 s42 SCARF@lab0.2       macroF1=0.3937 G=0.4700 (51s)
+00:22:40 INFO DONE unswnb15 s42 G-DDPM-edit@lab0.2 macroF1=0.3495 G=0.4234 (56s)
+00:23:26 INFO DONE unswnb15 s42 G-VAE-recon@lab0.2 macroF1=0.3378 G=0.2629 (47s)
+00:23:32 INFO SupCon (semi) ep 0 loss~10.4693
+00:24:04 INFO SupCon (semi) ep 5 loss~10.1937
+00:24:33 INFO SupCon (semi) ep 10 loss~10.2143
+00:24:58 INFO SupCon (semi) ep 15 loss~10.1816
+00:25:23 INFO SupCon (semi) ep 20 loss~10.1759
+00:25:50 INFO SupCon (semi) ep 25 loss~10.1550
+00:26:17 INFO SupCon (semi) ep 30 loss~10.1672
+00:26:43 INFO SupCon (semi) ep 35 loss~10.1651
+00:27:09 INFO SupCon (semi) ep 40 loss~10.0989
+00:27:34 INFO SupCon (semi) ep 45 loss~10.1328
+00:28:06 INFO SupCon (semi) ep 49 loss~10.0828
+00:28:58 INFO DONE unswnb15 s42 SupCon@lab0.2      macroF1=0.3865 G=0.4881 (332s)
+00:29:03 INFO C3-realpair (semi) ep 0 loss~10.5025
+00:29:34 INFO C3-realpair (semi) ep 5 loss~10.2018
+00:29:58 INFO C3-realpair (semi) ep 10 loss~10.1976
+00:30:40 INFO C3-realpair (semi) ep 15 loss~10.2031
+00:31:10 INFO C3-realpair (semi) ep 20 loss~10.1678
+00:31:37 INFO C3-realpair (semi) ep 25 loss~10.1687
+00:32:04 INFO C3-realpair (semi) ep 30 loss~10.1674
+00:32:36 INFO C3-realpair (semi) ep 35 loss~10.1950
+00:33:11 INFO C3-realpair (semi) ep 40 loss~10.1817
+00:33:46 INFO C3-realpair (semi) ep 45 loss~10.1489
+00:34:09 INFO C3-realpair (semi) ep 49 loss~10.1525
+00:35:10 INFO DONE unswnb15 s42 C3-realpair@lab0.2 macroF1=0.3821 G=0.4820 (372s)
+00:35:11 INFO training gan generator for unswnb15_lab0.2 seed 42 (tag b35e4b)
+/home/aibqp/quyen/gc-ids/gcids/generators.py:213: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  hist.append({"iter": it, "loss_d": float(loss_d), "loss_g": float(loss_g), "phase": phase})
+00:35:59 INFO cGAN it 800/8000 phase 1 d -0.703 g 0.239
+00:36:44 INFO cGAN it 1600/8000 phase 1 d -0.475 g 1.029
+00:37:23 INFO cGAN it 2400/8000 phase 1 d -0.310 g 0.379
+00:38:09 INFO cGAN it 3200/8000 phase 1 d -0.267 g 0.749
+00:39:04 INFO cGAN it 4000/8000 phase 1 d -0.253 g 0.861
+00:39:49 INFO cGAN it 4800/8000 phase 2 d -0.343 g 0.564
+00:40:27 INFO cGAN it 5600/8000 phase 2 d -0.250 g 0.639
+00:41:09 INFO cGAN it 6400/8000 phase 2 d -0.220 g 0.634
+00:41:48 INFO cGAN it 7200/8000 phase 2 d -0.236 g 0.949
+00:42:27 INFO cGAN it 8000/8000 phase 2 d -0.207 g 0.841
+00:42:35 INFO C2-GAN (semi) ep 0 loss~10.3515
+00:43:02 INFO C2-GAN (semi) ep 5 loss~9.8336
+00:43:26 INFO C2-GAN (semi) ep 10 loss~9.8394
+00:43:55 INFO C2-GAN (semi) ep 15 loss~9.8051
+00:44:24 INFO C2-GAN (semi) ep 20 loss~9.7912
+00:44:53 INFO C2-GAN (semi) ep 25 loss~9.7896
+00:45:25 INFO C2-GAN (semi) ep 30 loss~9.7756
+00:45:51 INFO C2-GAN (semi) ep 35 loss~9.7708
+00:46:17 INFO C2-GAN (semi) ep 40 loss~9.7543
+00:46:44 INFO C2-GAN (semi) ep 45 loss~9.7747
+00:47:06 INFO C2-GAN (semi) ep 49 loss~9.7453
+00:48:05 INFO DONE unswnb15 s42 C2-GAN@lab0.2      macroF1=0.3738 G=0.4673 (774s)
+00:48:05 INFO training ddpm for unswnb15_lab0.2 seed 42 (tag 4af520, 28054 rows)
+00:53:15 INFO C2-DDPM (semi) ep 0 loss~10.5549
+00:53:45 INFO C2-DDPM (semi) ep 5 loss~10.1138
+00:54:12 INFO C2-DDPM (semi) ep 10 loss~10.1128
+00:54:40 INFO C2-DDPM (semi) ep 15 loss~10.0524
+00:55:10 INFO C2-DDPM (semi) ep 20 loss~10.0302
+00:55:38 INFO C2-DDPM (semi) ep 25 loss~10.0282
+00:56:04 INFO C2-DDPM (semi) ep 30 loss~10.0086
+00:56:31 INFO C2-DDPM (semi) ep 35 loss~10.0055
+00:57:01 INFO C2-DDPM (semi) ep 40 loss~9.9781
+00:57:28 INFO C2-DDPM (semi) ep 45 loss~9.9987
+00:57:50 INFO C2-DDPM (semi) ep 49 loss~9.9705
+00:58:35 INFO DONE unswnb15 s42 C2-DDPM@lab0.2     macroF1=0.3720 G=0.4669 (630s)
+00:58:36 INFO training vae generator for unswnb15_lab0.2 seed 42 (tag 8d0d9f)
+00:58:36 INFO cVAE ep 0 loss 9.591 rec 9.210 kl 1.904
+00:58:41 INFO cVAE ep 20 loss 2.174 rec 2.155 kl 0.005
+00:58:49 INFO cVAE ep 40 loss 2.144 rec 2.140 kl 0.001
+00:58:55 INFO cVAE ep 60 loss 2.140 rec 2.136 kl 0.001
+00:59:01 INFO cVAE ep 80 loss 2.137 rec 2.134 kl 0.001
+00:59:07 INFO cVAE ep 99 loss 2.126 rec 2.122 kl 0.001
+00:59:13 INFO C2-VAE (semi) ep 0 loss~10.1829
+00:59:44 INFO C2-VAE (semi) ep 5 loss~9.7488
+01:00:14 INFO C2-VAE (semi) ep 10 loss~9.7514
+01:00:37 INFO C2-VAE (semi) ep 15 loss~9.7186
+01:01:05 INFO C2-VAE (semi) ep 20 loss~9.7095
+01:01:34 INFO C2-VAE (semi) ep 25 loss~9.7118
+01:02:00 INFO C2-VAE (semi) ep 30 loss~9.7032
+01:02:27 INFO C2-VAE (semi) ep 35 loss~9.7076
+01:02:58 INFO C2-VAE (semi) ep 40 loss~9.6848
+01:03:25 INFO C2-VAE (semi) ep 45 loss~9.7170
+01:03:48 INFO C2-VAE (semi) ep 49 loss~9.6838
+01:05:09 INFO DONE unswnb15 s42 C2-VAE@lab0.2      macroF1=0.3826 G=0.4895 (394s)
+01:06:38 INFO DONE unswnb15 s42 S1@lab0.2          macroF1=0.3987 G=0.0000 (89s)
+01:06:39 INFO training CTGAN for unswnb15_lab0.2 seed 42 (tag 9b6d09, 28054 rows, discrete ['proto', 'service', 'state', '__y__'])
+01:23:17 INFO C2-CTGAN (semi) ep 0 loss~10.7906
+01:23:46 INFO C2-CTGAN (semi) ep 5 loss~10.3135
+01:24:18 INFO C2-CTGAN (semi) ep 10 loss~10.2665
+01:24:42 INFO C2-CTGAN (semi) ep 15 loss~10.2089
+01:25:10 INFO C2-CTGAN (semi) ep 20 loss~10.1608
+01:25:37 INFO C2-CTGAN (semi) ep 25 loss~10.1498
+01:26:06 INFO C2-CTGAN (semi) ep 30 loss~10.1371
+01:26:32 INFO C2-CTGAN (semi) ep 35 loss~10.1148
+01:26:58 INFO C2-CTGAN (semi) ep 40 loss~10.0828
+01:27:24 INFO C2-CTGAN (semi) ep 45 loss~10.1078
+01:27:50 INFO C2-CTGAN (semi) ep 49 loss~10.1144
+01:28:39 INFO DONE unswnb15 s42 C2-CTGAN@lab0.2    macroF1=0.3721 G=0.4369 (1321s)
+[waibqp_g1_2] 01:28:40 end   e3_scarce__unswnb15__lab0.2__42 rc=0 20854s
+[waibqp_g1_2] 01:28:41 start e3_scarce__nslkdd__lab0.01__456 (14 variants)
+01:28:44 INFO dataset=nslkdd seeds=[456] variants=['S0@lab0.01', 'LightGBM@lab0.01', 'C1@lab0.01', 'C1b-noise@lab0.01', 'SCARF@lab0.01', 'G-DDPM-edit@lab0.01', 'G-VAE-recon@lab0.01', 'SupCon@lab0.01', 'C3-realpair@lab0.01', 'C2-GAN@lab0.01', 'C2-DDPM@lab0.01', 'C2-VAE@lab0.01', 'S1@lab0.01', 'C2-CTGAN@lab0.01'] device=cuda
+01:28:45 INFO 
+ class  train   val  test  train_share  rare dataset  feature_dim  raw_features
+Normal  53874 13469  9711     0.534581 False  nslkdd          122            41
+   DoS  36741  9186  7458     0.364574 False  nslkdd          122            41
+ Probe   9325  2331  2421     0.092530 False  nslkdd          122            41
+   R2L    796   199  2754     0.007899  True  nslkdd          122            41
+   U2R     42    10   200     0.000417  True  nslkdd          122            41
+01:29:12 INFO DONE nslkdd s456 S0@lab0.01         macroF1=0.5714 G=0.4123 (27s)
+/home/aibqp/miniconda3/lib/python3.12/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+02:50:12 INFO DONE nslkdd s456 LightGBM@lab0.01   macroF1=0.5022 G=0.2492 (4860s)
+02:50:14 INFO C1 ep 0 loss~5.0775
+02:50:32 INFO C1 ep 5 loss~4.7615
+02:50:47 INFO C1 ep 10 loss~4.7375
+02:50:58 INFO C1 ep 15 loss~4.7015
+02:51:11 INFO C1 ep 20 loss~4.6836
+02:51:26 INFO C1 ep 25 loss~4.6664
+02:51:39 INFO C1 ep 30 loss~4.6634
+02:51:51 INFO C1 ep 35 loss~4.6637
+02:52:02 INFO C1 ep 40 loss~4.6628
+02:52:16 INFO C1 ep 45 loss~4.6285
+02:52:27 INFO C1 ep 49 loss~4.6515
+02:52:45 INFO DONE nslkdd s456 C1@lab0.01         macroF1=0.5704 G=0.3587 (153s)
+02:52:48 INFO C1b-noise ep 0 loss~4.7329
+02:53:00 INFO C1b-noise ep 5 loss~4.4477
+02:53:09 INFO C1b-noise ep 10 loss~4.4248
+02:53:18 INFO C1b-noise ep 15 loss~4.4230
+02:53:27 INFO C1b-noise ep 20 loss~4.4137
+02:53:39 INFO C1b-noise ep 25 loss~4.4189
+02:53:50 INFO C1b-noise ep 30 loss~4.4190
+02:54:00 INFO C1b-noise ep 35 loss~4.4170
+02:54:11 INFO C1b-noise ep 40 loss~4.4182
+02:54:21 INFO C1b-noise ep 45 loss~4.4113
+02:54:31 INFO C1b-noise ep 49 loss~4.4060
+02:54:46 INFO DONE nslkdd s456 C1b-noise@lab0.01  macroF1=0.5617 G=0.3380 (121s)
+02:54:49 INFO SCARF ep 0 loss~5.4950
+02:54:58 INFO SCARF ep 5 loss~5.2992
+02:55:06 INFO SCARF ep 10 loss~5.2577
+02:55:18 INFO SCARF ep 15 loss~5.2287
+02:55:29 INFO SCARF ep 20 loss~5.2153
+02:55:41 INFO SCARF ep 25 loss~5.2290
+02:55:51 INFO SCARF ep 30 loss~5.1913
+02:56:03 INFO SCARF ep 35 loss~5.1982
+02:56:14 INFO SCARF ep 40 loss~5.2044
+02:56:25 INFO SCARF ep 45 loss~5.1921
+02:56:32 INFO SCARF ep 49 loss~5.1941
+02:56:46 INFO DONE nslkdd s456 SCARF@lab0.01      macroF1=0.5881 G=0.3277 (121s)
+02:56:46 INFO training uddpm for nslkdd seed 456 (tag 9cc113, 100778 rows)
+03:01:30 INFO G-DDPM-edit ep 0 loss~4.7794
+03:02:56 INFO G-DDPM-edit ep 5 loss~4.5364
+03:04:25 INFO G-DDPM-edit ep 10 loss~4.5228
+03:05:49 INFO G-DDPM-edit ep 15 loss~4.5259
+03:07:17 INFO G-DDPM-edit ep 20 loss~4.5157
+03:08:49 INFO G-DDPM-edit ep 25 loss~4.5045
+03:10:17 INFO G-DDPM-edit ep 30 loss~4.5181
+03:11:47 INFO G-DDPM-edit ep 35 loss~4.5165
+03:13:04 INFO G-DDPM-edit ep 40 loss~4.5206
+03:14:24 INFO G-DDPM-edit ep 45 loss~4.5092
+03:15:30 INFO G-DDPM-edit ep 49 loss~4.5024
+03:15:43 INFO DONE nslkdd s456 G-DDPM-edit@lab0.01 macroF1=0.5861 G=0.4199 (1137s)
+03:15:43 INFO training vae generator for nslkdd_uncond seed 456 (tag 8d0d9f)
+03:15:44 INFO cVAE ep 0 loss 4.764 rec 4.514 kl 1.250
+03:16:09 INFO cVAE ep 20 loss 4.255 rec 4.253 kl 0.000
+03:16:34 INFO cVAE ep 40 loss 4.239 rec 4.239 kl 0.000
+03:17:00 INFO cVAE ep 60 loss 4.239 rec 4.239 kl 0.000
+03:17:21 INFO cVAE ep 80 loss 4.237 rec 4.237 kl 0.000
+03:17:47 INFO cVAE ep 99 loss 4.230 rec 4.230 kl 0.000
+03:17:50 INFO G-VAE-recon ep 0 loss~6.2634
+03:18:04 INFO G-VAE-recon ep 5 loss~6.2364
+03:18:19 INFO G-VAE-recon ep 10 loss~6.2364
+03:18:34 INFO G-VAE-recon ep 15 loss~6.2364
+03:18:51 INFO G-VAE-recon ep 20 loss~6.2364
+03:19:07 INFO G-VAE-recon ep 25 loss~6.2364
+03:19:20 INFO G-VAE-recon ep 30 loss~6.2364
+03:19:31 INFO G-VAE-recon ep 35 loss~6.2364
+03:19:44 INFO G-VAE-recon ep 40 loss~6.2364
+03:20:02 INFO G-VAE-recon ep 45 loss~6.2364
+03:20:12 INFO G-VAE-recon ep 49 loss~6.2364
+03:20:29 INFO DONE nslkdd s456 G-VAE-recon@lab0.01 macroF1=0.6090 G=0.4700 (286s)
+03:20:33 INFO SupCon (semi) ep 0 loss~10.5806
+03:20:55 INFO SupCon (semi) ep 5 loss~9.9040
+03:21:15 INFO SupCon (semi) ep 10 loss~9.8807
+03:21:35 INFO SupCon (semi) ep 15 loss~9.8491
+03:21:55 INFO SupCon (semi) ep 20 loss~9.8587
+03:22:13 INFO SupCon (semi) ep 25 loss~9.8880
+03:22:34 INFO SupCon (semi) ep 30 loss~9.8539
+03:22:51 INFO SupCon (semi) ep 35 loss~9.8588
+03:23:09 INFO SupCon (semi) ep 40 loss~9.8403
+03:23:30 INFO SupCon (semi) ep 45 loss~9.8568
+03:23:45 INFO SupCon (semi) ep 49 loss~9.8534
+03:23:58 INFO DONE nslkdd s456 SupCon@lab0.01     macroF1=0.5981 G=0.4728 (209s)
+03:24:01 INFO C3-realpair (semi) ep 0 loss~10.6072
+03:24:18 INFO C3-realpair (semi) ep 5 loss~9.9036
+03:24:35 INFO C3-realpair (semi) ep 10 loss~9.8883
+03:25:02 INFO C3-realpair (semi) ep 15 loss~9.8573
+03:25:21 INFO C3-realpair (semi) ep 20 loss~9.8581
+03:25:44 INFO C3-realpair (semi) ep 25 loss~9.8725
+03:26:03 INFO C3-realpair (semi) ep 30 loss~9.8459
+03:26:24 INFO C3-realpair (semi) ep 35 loss~9.8561
+03:26:47 INFO C3-realpair (semi) ep 40 loss~9.8365
+03:27:05 INFO C3-realpair (semi) ep 45 loss~9.8554
+03:27:24 INFO C3-realpair (semi) ep 49 loss~9.8463
+03:27:38 INFO DONE nslkdd s456 C3-realpair@lab0.01 macroF1=0.5768 G=0.4172 (220s)
+03:27:38 INFO training gan generator for nslkdd_lab0.01 seed 456 (tag b35e4b)
+/home/aibqp/quyen/gc-ids/gcids/generators.py:213: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  hist.append({"iter": it, "loss_d": float(loss_d), "loss_g": float(loss_g), "phase": phase})
+03:28:16 INFO cGAN it 800/8000 phase 1 d -0.979 g -0.637
+03:28:49 INFO cGAN it 1600/8000 phase 1 d -0.508 g -0.536
+03:29:29 INFO cGAN it 2400/8000 phase 1 d -0.397 g -0.351
+03:30:06 INFO cGAN it 3200/8000 phase 1 d -0.367 g 0.231
+03:30:44 INFO cGAN it 4000/8000 phase 1 d -0.389 g 0.389
+03:31:25 INFO cGAN it 4800/8000 phase 2 d -0.494 g 0.273
+03:32:02 INFO cGAN it 5600/8000 phase 2 d -0.406 g 0.152
+03:32:40 INFO cGAN it 6400/8000 phase 2 d -0.441 g 0.328
+03:33:17 INFO cGAN it 7200/8000 phase 2 d -0.383 g 0.439
+03:33:53 INFO cGAN it 8000/8000 phase 2 d -0.507 g 0.372
+03:33:57 INFO C2-GAN (semi) ep 0 loss~10.4965
+03:34:19 INFO C2-GAN (semi) ep 5 loss~9.8892
+03:34:42 INFO C2-GAN (semi) ep 10 loss~9.8683
+03:35:09 INFO C2-GAN (semi) ep 15 loss~9.8407
+03:35:31 INFO C2-GAN (semi) ep 20 loss~9.8537
+03:35:51 INFO C2-GAN (semi) ep 25 loss~9.8772
+03:36:12 INFO C2-GAN (semi) ep 30 loss~9.8516
+03:36:32 INFO C2-GAN (semi) ep 35 loss~9.8553
+03:36:53 INFO C2-GAN (semi) ep 40 loss~9.8378
+03:37:15 INFO C2-GAN (semi) ep 45 loss~9.8540
+03:37:34 INFO C2-GAN (semi) ep 49 loss~9.8456
+03:37:49 INFO DONE nslkdd s456 C2-GAN@lab0.01     macroF1=0.5785 G=0.3240 (611s)
+03:37:49 INFO training ddpm for nslkdd_lab0.01 seed 456 (tag 4af520, 1012 rows)
+03:42:30 INFO C2-DDPM (semi) ep 0 loss~10.6283
+03:42:53 INFO C2-DDPM (semi) ep 5 loss~9.9381
+03:43:14 INFO C2-DDPM (semi) ep 10 loss~9.9199
+03:43:31 INFO C2-DDPM (semi) ep 15 loss~9.8673
+03:43:53 INFO C2-DDPM (semi) ep 20 loss~9.8795
+03:44:16 INFO C2-DDPM (semi) ep 25 loss~9.8847
+03:44:40 INFO C2-DDPM (semi) ep 30 loss~9.8701
+03:44:57 INFO C2-DDPM (semi) ep 35 loss~9.8726
+03:45:18 INFO C2-DDPM (semi) ep 40 loss~9.8494
+03:45:39 INFO C2-DDPM (semi) ep 45 loss~9.8634
+03:45:58 INFO C2-DDPM (semi) ep 49 loss~9.8509
+03:46:20 INFO DONE nslkdd s456 C2-DDPM@lab0.01    macroF1=0.5055 G=0.2908 (511s)
+03:46:20 INFO training vae generator for nslkdd_lab0.01 seed 456 (tag 8d0d9f)
+03:46:20 INFO cVAE ep 0 loss 29.999 rec 29.989 kl 0.050
+03:46:20 INFO cVAE ep 20 loss 4.712 rec 4.650 kl 0.016
+03:46:21 INFO cVAE ep 40 loss 4.533 rec 4.526 kl 0.002
+03:46:21 INFO cVAE ep 60 loss 4.377 rec 4.375 kl 0.001
+03:46:21 INFO cVAE ep 80 loss 3.813 rec 3.808 kl 0.001
+03:46:21 INFO cVAE ep 99 loss 3.304 rec 3.301 kl 0.001
+03:46:26 INFO C2-VAE (semi) ep 0 loss~10.3923
+03:46:44 INFO C2-VAE (semi) ep 5 loss~9.8833
+03:47:02 INFO C2-VAE (semi) ep 10 loss~9.8794
+03:47:19 INFO C2-VAE (semi) ep 15 loss~9.8500
+03:47:45 INFO C2-VAE (semi) ep 20 loss~9.8639
+03:48:10 INFO C2-VAE (semi) ep 25 loss~9.8815
+03:48:32 INFO C2-VAE (semi) ep 30 loss~9.8557
+03:48:50 INFO C2-VAE (semi) ep 35 loss~9.8645
+03:49:10 INFO C2-VAE (semi) ep 40 loss~9.8442
+03:49:31 INFO C2-VAE (semi) ep 45 loss~9.8567
+03:49:44 INFO C2-VAE (semi) ep 49 loss~9.8444
+03:49:59 INFO DONE nslkdd s456 C2-VAE@lab0.01     macroF1=0.5762 G=0.3732 (219s)
+03:50:37 INFO DONE nslkdd s456 S1@lab0.01         macroF1=0.5535 G=0.3798 (38s)
+03:50:37 INFO training CTGAN for nslkdd_lab0.01 seed 456 (tag 9b6d09, 1012 rows, discrete ['protocol_type', 'service', 'flag', '__y__'])
+03:52:45 INFO C2-CTGAN (semi) ep 0 loss~11.0957
+03:53:03 INFO C2-CTGAN (semi) ep 5 loss~10.6773
+03:53:20 INFO C2-CTGAN (semi) ep 10 loss~10.6448
+03:53:43 INFO C2-CTGAN (semi) ep 15 loss~10.5980
+03:53:59 INFO C2-CTGAN (semi) ep 20 loss~10.5472
+03:54:15 INFO C2-CTGAN (semi) ep 25 loss~10.5041
+03:54:34 INFO C2-CTGAN (semi) ep 30 loss~10.4916
+03:54:53 INFO C2-CTGAN (semi) ep 35 loss~10.4574
+03:55:09 INFO C2-CTGAN (semi) ep 40 loss~10.4246
+03:55:29 INFO C2-CTGAN (semi) ep 45 loss~10.4253
+03:55:54 INFO C2-CTGAN (semi) ep 49 loss~10.4340
+03:56:12 INFO DONE nslkdd s456 C2-CTGAN@lab0.01   macroF1=0.5364 G=0.3469 (335s)
+[waibqp_g1_2] 03:56:16 end   e3_scarce__nslkdd__lab0.01__456 rc=0 8855s
+[waibqp_g1_2] 03:56:16 start e3_scarce__unswnb15__lab0.01__456 (14 variants)
+03:56:20 INFO dataset=unswnb15 seeds=[456] variants=['S0@lab0.01', 'LightGBM@lab0.01', 'C1@lab0.01', 'C1b-noise@lab0.01', 'SCARF@lab0.01', 'G-DDPM-edit@lab0.01', 'G-VAE-recon@lab0.01', 'SupCon@lab0.01', 'C3-realpair@lab0.01', 'C2-GAN@lab0.01', 'C2-DDPM@lab0.01', 'C2-VAE@lab0.01', 'S1@lab0.01', 'C2-CTGAN@lab0.01'] device=cuda
+03:56:21 WARNING UNSW-NB15 partition files are swapped (training-set.csv has 82,332 rows); swapping to the paper's convention: train 175,341 / test 82,332
+03:56:21 INFO UNSW-NB15 raw feature count (without id/label/attack_cat): 42
+03:56:22 INFO 
+         class  train   val  test  train_share  rare  dataset  feature_dim  raw_features
+        Normal  44800 11200 37000     0.319379 False unswnb15          193            42
+      Analysis   1600   400   677     0.011406  True unswnb15          193            42
+      Backdoor   1397   349   583     0.009959  True unswnb15          193            42
+           DoS   9811  2453  4089     0.069943 False unswnb15          193            42
+      Exploits  26714  6679 11132     0.190444 False unswnb15          193            42
+       Fuzzers  14547  3637  6062     0.103706 False unswnb15          193            42
+       Generic  32000  8000 18871     0.228128 False unswnb15          193            42
+Reconnaissance   8393  2098  3496     0.059834 False unswnb15          193            42
+     Shellcode    906   227   378     0.006459  True unswnb15          193            42
+         Worms    104    26    44     0.000741  True unswnb15          193            42
+03:57:03 INFO DONE unswnb15 s456 S0@lab0.01         macroF1=0.3775 G=0.3253 (42s)
+/home/aibqp/miniconda3/lib/python3.12/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+[waibqp_g1_2] 05:38:09 end   e3_scarce__unswnb15__lab0.01__456 rc=-15 6113s
+[waibqp_g1_2] chunk e3_scarce__unswnb15__lab0.01__456 incomplete (['LightGBM@lab0.01', 'C1@lab0.01', 'C1b-noise@lab0.01', 'SCARF@lab0.01', 'G-DDPM-edit@lab0.01', 'G-VAE-recon@lab0.01', 'SupCon@lab0.01', 'C3-realpair@lab0.01', 'C2-GAN@lab0.01', 'C2-DDPM@lab0.01', 'C2-VAE@lab0.01', 'S1@lab0.01', 'C2-CTGAN@lab0.01']); attempt 1/2
+[waibqp_g1_2] 05:38:20 start e3_scarce__unswnb15__lab0.01__456 (14 variants)
+05:38:23 INFO dataset=unswnb15 seeds=[456] variants=['S0@lab0.01', 'LightGBM@lab0.01', 'C1@lab0.01', 'C1b-noise@lab0.01', 'SCARF@lab0.01', 'G-DDPM-edit@lab0.01', 'G-VAE-recon@lab0.01', 'SupCon@lab0.01', 'C3-realpair@lab0.01', 'C2-GAN@lab0.01', 'C2-DDPM@lab0.01', 'C2-VAE@lab0.01', 'S1@lab0.01', 'C2-CTGAN@lab0.01'] device=cuda
+05:38:24 WARNING UNSW-NB15 partition files are swapped (training-set.csv has 82,332 rows); swapping to the paper's convention: train 175,341 / test 82,332
+05:38:24 INFO UNSW-NB15 raw feature count (without id/label/attack_cat): 42
+05:38:26 INFO 
+         class  train   val  test  train_share  rare  dataset  feature_dim  raw_features
+        Normal  44800 11200 37000     0.319379 False unswnb15          193            42
+      Analysis   1600   400   677     0.011406  True unswnb15          193            42
+      Backdoor   1397   349   583     0.009959  True unswnb15          193            42
+           DoS   9811  2453  4089     0.069943 False unswnb15          193            42
+      Exploits  26714  6679 11132     0.190444 False unswnb15          193            42
+       Fuzzers  14547  3637  6062     0.103706 False unswnb15          193            42
+       Generic  32000  8000 18871     0.228128 False unswnb15          193            42
+Reconnaissance   8393  2098  3496     0.059834 False unswnb15          193            42
+     Shellcode    906   227   378     0.006459  True unswnb15          193            42
+         Worms    104    26    44     0.000741  True unswnb15          193            42
+/home/aibqp/miniconda3/lib/python3.12/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+[waibqp_g1_2] 05:41:47 end   e3_scarce__unswnb15__lab0.01__456 rc=-9 207s
+[waibqp_g1_2] chunk e3_scarce__unswnb15__lab0.01__456 incomplete (['LightGBM@lab0.01', 'C1@lab0.01', 'C1b-noise@lab0.01', 'SCARF@lab0.01', 'G-DDPM-edit@lab0.01', 'G-VAE-recon@lab0.01', 'SupCon@lab0.01', 'C3-realpair@lab0.01', 'C2-GAN@lab0.01', 'C2-DDPM@lab0.01', 'C2-VAE@lab0.01', 'S1@lab0.01', 'C2-CTGAN@lab0.01']); attempt 2/2
+[waibqp_g1_2] 05:41:57 start e3_scarce__nslkdd__lab0.2__789 (14 variants)
+05:42:00 INFO dataset=nslkdd seeds=[789] variants=['S0@lab0.2', 'LightGBM@lab0.2', 'C1@lab0.2', 'C1b-noise@lab0.2', 'SCARF@lab0.2', 'G-DDPM-edit@lab0.2', 'G-VAE-recon@lab0.2', 'SupCon@lab0.2', 'C3-realpair@lab0.2', 'C2-GAN@lab0.2', 'C2-DDPM@lab0.2', 'C2-VAE@lab0.2', 'S1@lab0.2', 'C2-CTGAN@lab0.2'] device=cuda
+05:42:01 INFO 
+ class  train   val  test  train_share  rare dataset  feature_dim  raw_features
+Normal  53874 13469  9711     0.534581 False  nslkdd          121            41
+   DoS  36741  9186  7458     0.364574 False  nslkdd          121            41
+ Probe   9325  2331  2421     0.092530 False  nslkdd          121            41
+   R2L    796   199  2754     0.007899  True  nslkdd          121            41
+   U2R     42    10   200     0.000417  True  nslkdd          121            41
+05:43:06 INFO DONE nslkdd s789 S0@lab0.2          macroF1=0.5685 G=0.3951 (64s)
+/home/aibqp/miniconda3/lib/python3.12/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)

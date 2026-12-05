@@ -1,0 +1,83 @@
+17:46:43 INFO dataset=nslkdd seeds=[42, 123, 456, 789, 1011, 2024] variants=['S1'] device=cuda
+17:46:44 INFO 
+ class  train   val  test  train_share  rare dataset  feature_dim  raw_features
+Normal  53874 13469  9711     0.534581 False  nslkdd          122            41
+   DoS  36741  9186  7458     0.364574 False  nslkdd          122            41
+ Probe   9325  2331  2421     0.092530 False  nslkdd          122            41
+   R2L    796   199  2754     0.007899  True  nslkdd          122            41
+   U2R     42    10   200     0.000417  True  nslkdd          122            41
+17:46:53 INFO training gan generator for nslkdd seed 42 (tag b35e4b)
+/kaggle/working/gc-ids/gcids/generators.py:213: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  hist.append({"iter": it, "loss_d": float(loss_d), "loss_g": float(loss_g), "phase": phase})
+17:47:58 INFO cGAN it 800/8000 phase 1 d -1.008 g -0.064
+17:49:01 INFO cGAN it 1600/8000 phase 1 d -0.586 g 0.040
+17:50:04 INFO cGAN it 2400/8000 phase 1 d -0.521 g 0.749
+17:51:07 INFO cGAN it 3200/8000 phase 1 d -0.425 g 1.020
+17:52:10 INFO cGAN it 4000/8000 phase 1 d -0.403 g 1.015
+17:53:14 INFO cGAN it 4800/8000 phase 2 d -0.500 g 0.980
+17:54:19 INFO cGAN it 5600/8000 phase 2 d -0.417 g 0.936
+17:55:23 INFO cGAN it 6400/8000 phase 2 d -0.478 g 0.865
+17:56:26 INFO cGAN it 7200/8000 phase 2 d -0.456 g 0.975
+17:57:30 INFO cGAN it 8000/8000 phase 2 d -0.389 g 1.080
+17:59:09 INFO DONE nslkdd s42 S1                 macroF1=0.5800 G=0.4268 (744s)
+17:59:09 INFO training gan generator for nslkdd seed 123 (tag b35e4b)
+18:00:14 INFO cGAN it 800/8000 phase 1 d -1.026 g -0.771
+18:01:20 INFO cGAN it 1600/8000 phase 1 d -0.676 g -0.845
+18:02:28 INFO cGAN it 2400/8000 phase 1 d -0.484 g -0.433
+18:03:32 INFO cGAN it 3200/8000 phase 1 d -0.443 g -0.139
+18:04:35 INFO cGAN it 4000/8000 phase 1 d -0.389 g 0.342
+18:05:38 INFO cGAN it 4800/8000 phase 2 d -0.397 g -0.168
+18:06:46 INFO cGAN it 5600/8000 phase 2 d -0.302 g -0.166
+18:07:50 INFO cGAN it 6400/8000 phase 2 d -0.367 g -0.214
+18:08:52 INFO cGAN it 7200/8000 phase 2 d -0.402 g -0.253
+18:09:55 INFO cGAN it 8000/8000 phase 2 d -0.395 g -0.229
+18:11:31 INFO DONE nslkdd s123 S1                 macroF1=0.5756 G=0.4032 (741s)
+18:11:31 INFO training gan generator for nslkdd seed 456 (tag b35e4b)
+18:12:36 INFO cGAN it 800/8000 phase 1 d -1.028 g -0.560
+18:13:40 INFO cGAN it 1600/8000 phase 1 d -0.592 g -0.003
+18:14:45 INFO cGAN it 2400/8000 phase 1 d -0.428 g 0.183
+18:15:49 INFO cGAN it 3200/8000 phase 1 d -0.359 g 0.414
+18:16:59 INFO cGAN it 4000/8000 phase 1 d -0.389 g 0.598
+18:18:03 INFO cGAN it 4800/8000 phase 2 d -0.404 g 0.097
+18:19:08 INFO cGAN it 5600/8000 phase 2 d -0.424 g 0.145
+18:20:13 INFO cGAN it 6400/8000 phase 2 d -0.412 g 0.163
+18:21:16 INFO cGAN it 7200/8000 phase 2 d -0.417 g 0.407
+18:22:18 INFO cGAN it 8000/8000 phase 2 d -0.448 g 0.691
+18:23:55 INFO DONE nslkdd s456 S1                 macroF1=0.5575 G=0.4149 (744s)
+18:23:56 INFO training gan generator for nslkdd seed 789 (tag b35e4b)
+18:24:57 INFO cGAN it 800/8000 phase 1 d -0.925 g -0.695
+18:25:56 INFO cGAN it 1600/8000 phase 1 d -0.609 g -0.608
+18:26:56 INFO cGAN it 2400/8000 phase 1 d -0.464 g -0.053
+18:27:58 INFO cGAN it 3200/8000 phase 1 d -0.396 g 0.399
+18:29:00 INFO cGAN it 4000/8000 phase 1 d -0.409 g 0.542
+18:29:58 INFO cGAN it 4800/8000 phase 2 d -0.543 g 0.229
+18:31:01 INFO cGAN it 5600/8000 phase 2 d -0.523 g -0.070
+18:32:03 INFO cGAN it 6400/8000 phase 2 d -0.456 g -0.160
+18:33:06 INFO cGAN it 7200/8000 phase 2 d -0.447 g -0.101
+18:34:08 INFO cGAN it 8000/8000 phase 2 d -0.448 g 0.077
+18:35:46 INFO DONE nslkdd s789 S1                 macroF1=0.6651 G=0.5330 (710s)
+18:35:47 INFO training gan generator for nslkdd seed 1011 (tag b35e4b)
+18:36:50 INFO cGAN it 800/8000 phase 1 d -1.030 g -0.630
+18:37:48 INFO cGAN it 1600/8000 phase 1 d -0.536 g -0.557
+18:38:51 INFO cGAN it 2400/8000 phase 1 d -0.586 g 0.216
+18:39:55 INFO cGAN it 3200/8000 phase 1 d -0.467 g 0.572
+18:40:59 INFO cGAN it 4000/8000 phase 1 d -0.406 g 0.746
+18:42:01 INFO cGAN it 4800/8000 phase 2 d -0.504 g 0.225
+18:43:04 INFO cGAN it 5600/8000 phase 2 d -0.429 g 0.366
+18:44:07 INFO cGAN it 6400/8000 phase 2 d -0.418 g 0.282
+18:45:10 INFO cGAN it 7200/8000 phase 2 d -0.474 g 0.251
+18:46:10 INFO cGAN it 8000/8000 phase 2 d -0.424 g 0.167
+18:47:46 INFO DONE nslkdd s1011 S1                 macroF1=0.5544 G=0.3802 (719s)
+18:47:47 INFO training gan generator for nslkdd seed 2024 (tag b35e4b)
+18:48:50 INFO cGAN it 800/8000 phase 1 d -0.950 g -1.035
+18:49:50 INFO cGAN it 1600/8000 phase 1 d -0.643 g -0.687
+18:50:53 INFO cGAN it 2400/8000 phase 1 d -0.555 g -0.495
+18:51:58 INFO cGAN it 3200/8000 phase 1 d -0.479 g -0.250
+18:53:05 INFO cGAN it 4000/8000 phase 1 d -0.452 g 0.158
+18:54:09 INFO cGAN it 4800/8000 phase 2 d -0.475 g 0.094
+18:55:13 INFO cGAN it 5600/8000 phase 2 d -0.537 g 0.135
+18:56:06 INFO cGAN it 6400/8000 phase 2 d -0.403 g 0.267
+18:57:00 INFO cGAN it 7200/8000 phase 2 d -0.472 g 0.278
+18:57:55 INFO cGAN it 8000/8000 phase 2 d -0.459 g 0.498
+18:59:53 INFO DONE nslkdd s2024 S1                 macroF1=0.5534 G=0.4073 (727s)

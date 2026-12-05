@@ -1,0 +1,232 @@
+05:46:38 INFO dataset=unswnb15 seeds=[2024, 2025, 3407, 7777, 31337] variants=['C2-CTGAN', 'GenQ-CTGAN'] device=cuda
+05:46:41 WARNING UNSW-NB15 partition files are swapped (training-set.csv has 82,332 rows); swapping to the paper's convention: train 175,341 / test 82,332
+05:46:41 INFO UNSW-NB15 raw feature count (without id/label/attack_cat): 42
+05:46:43 INFO 
+         class  train   val  test  train_share  rare  dataset  feature_dim  raw_features
+        Normal  44800 11200 37000     0.319379 False unswnb15          194            42
+      Analysis   1600   400   677     0.011406  True unswnb15          194            42
+      Backdoor   1397   349   583     0.009959  True unswnb15          194            42
+           DoS   9811  2453  4089     0.069943 False unswnb15          194            42
+      Exploits  26714  6679 11132     0.190444 False unswnb15          194            42
+       Fuzzers  14547  3637  6062     0.103706 False unswnb15          194            42
+       Generic  32000  8000 18871     0.228128 False unswnb15          194            42
+Reconnaissance   8393  2098  3496     0.059834 False unswnb15          194            42
+     Shellcode    906   227   378     0.006459  True unswnb15          194            42
+         Worms    104    26    44     0.000741  True unswnb15          194            42
+05:46:48 INFO training CTGAN for unswnb15 seed 2024 (tag 9b6d09, 140272 rows, discrete ['proto', 'service', 'state', '__y__'])
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Attempting to run cuBLAS, but there was no current CUDA context! Attempting to set the primary context... (Triggered internally at /pytorch/aten/src/ATen/cuda/CublasHandlePool.cpp:335.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+07:12:15 INFO C2-CTGAN ep 0 loss~5.9364
+07:12:38 INFO C2-CTGAN ep 5 loss~5.7500
+07:13:03 INFO C2-CTGAN ep 10 loss~5.7134
+07:13:25 INFO C2-CTGAN ep 15 loss~5.6856
+07:13:48 INFO C2-CTGAN ep 20 loss~5.6751
+07:14:10 INFO C2-CTGAN ep 25 loss~5.6583
+07:14:33 INFO C2-CTGAN ep 30 loss~5.6242
+07:14:55 INFO C2-CTGAN ep 35 loss~5.6221
+07:15:18 INFO C2-CTGAN ep 40 loss~5.6142
+07:15:41 INFO C2-CTGAN ep 45 loss~5.5987
+07:15:59 INFO C2-CTGAN ep 49 loss~5.5915
+07:17:16 INFO DONE unswnb15 s2024 C2-CTGAN           macroF1=0.3881 G=0.4927 (5434s)
+07:18:17 INFO DONE unswnb15 s2024 GenQ-CTGAN         macroF1=nan G=nan (61s)
+07:18:21 INFO training CTGAN for unswnb15 seed 2025 (tag 9b6d09, 140272 rows, discrete ['proto', 'service', 'state', '__y__'])
+08:47:41 INFO C2-CTGAN ep 0 loss~5.9752
+08:48:06 INFO C2-CTGAN ep 5 loss~5.8046
+08:48:31 INFO C2-CTGAN ep 10 loss~5.7817
+08:48:56 INFO C2-CTGAN ep 15 loss~5.7162
+08:49:20 INFO C2-CTGAN ep 20 loss~5.7045
+08:49:45 INFO C2-CTGAN ep 25 loss~5.6926
+08:50:10 INFO C2-CTGAN ep 30 loss~5.6950
+08:50:35 INFO C2-CTGAN ep 35 loss~5.6645
+08:51:00 INFO C2-CTGAN ep 40 loss~5.6519
+08:51:25 INFO C2-CTGAN ep 45 loss~5.6635
+08:51:45 INFO C2-CTGAN ep 49 loss~5.6643
+08:53:05 INFO DONE unswnb15 s2025 C2-CTGAN           macroF1=0.3899 G=0.5105 (5684s)
+08:54:21 INFO DONE unswnb15 s2025 GenQ-CTGAN         macroF1=nan G=nan (77s)
+08:54:26 INFO training CTGAN for unswnb15 seed 3407 (tag 9b6d09, 140272 rows, discrete ['proto', 'service', 'state', '__y__'])
+10:14:58 INFO C2-CTGAN ep 0 loss~5.9729
+10:15:36 INFO C2-CTGAN ep 5 loss~5.8299
+10:16:11 INFO C2-CTGAN ep 10 loss~5.7705
+10:16:48 INFO C2-CTGAN ep 15 loss~5.7279
+10:17:23 INFO C2-CTGAN ep 20 loss~5.7070
+10:18:08 INFO C2-CTGAN ep 25 loss~5.6685
+10:18:51 INFO C2-CTGAN ep 30 loss~5.6499
+10:19:38 INFO C2-CTGAN ep 35 loss~5.6229
+10:20:21 INFO C2-CTGAN ep 40 loss~5.6317
+10:21:07 INFO C2-CTGAN ep 45 loss~5.6314
+10:21:49 INFO C2-CTGAN ep 49 loss~5.6252
+10:24:23 INFO DONE unswnb15 s3407 C2-CTGAN           macroF1=0.3935 G=0.4848 (5397s)
+10:26:03 INFO DONE unswnb15 s3407 GenQ-CTGAN         macroF1=nan G=nan (100s)
+10:26:07 INFO training CTGAN for unswnb15 seed 7777 (tag 9b6d09, 140272 rows, discrete ['proto', 'service', 'state', '__y__'])
+11:46:42 INFO C2-CTGAN ep 0 loss~5.9181
+11:47:05 INFO C2-CTGAN ep 5 loss~5.7951
+11:47:30 INFO C2-CTGAN ep 10 loss~5.7626
+11:47:53 INFO C2-CTGAN ep 15 loss~5.7314
+11:48:15 INFO C2-CTGAN ep 20 loss~5.7098
+11:48:37 INFO C2-CTGAN ep 25 loss~5.7171
+11:48:59 INFO C2-CTGAN ep 30 loss~5.6812
+11:49:21 INFO C2-CTGAN ep 35 loss~5.6418
+11:49:44 INFO C2-CTGAN ep 40 loss~5.6727
+11:50:06 INFO C2-CTGAN ep 45 loss~5.6941
+11:50:24 INFO C2-CTGAN ep 49 loss~5.6424
+11:51:46 INFO DONE unswnb15 s7777 C2-CTGAN           macroF1=0.3973 G=0.4505 (5139s)
+11:53:10 INFO DONE unswnb15 s7777 GenQ-CTGAN         macroF1=nan G=nan (83s)
+11:53:12 INFO training CTGAN for unswnb15 seed 31337 (tag 9b6d09, 140272 rows, discrete ['proto', 'service', 'state', '__y__'])
+13:21:52 INFO C2-CTGAN ep 0 loss~5.9084
+13:22:17 INFO C2-CTGAN ep 5 loss~5.7887
+13:22:41 INFO C2-CTGAN ep 10 loss~5.7375
+13:23:05 INFO C2-CTGAN ep 15 loss~5.7259
+13:23:30 INFO C2-CTGAN ep 20 loss~5.6980
+13:23:54 INFO C2-CTGAN ep 25 loss~5.6964
+13:24:19 INFO C2-CTGAN ep 30 loss~5.6627
+13:24:44 INFO C2-CTGAN ep 35 loss~5.6476
+13:25:09 INFO C2-CTGAN ep 40 loss~5.6414
+13:25:33 INFO C2-CTGAN ep 45 loss~5.6643
+13:25:53 INFO C2-CTGAN ep 49 loss~5.6187
+13:27:14 INFO DONE unswnb15 s31337 C2-CTGAN           macroF1=0.3890 G=0.4695 (5642s)
+13:28:39 INFO DONE unswnb15 s31337 GenQ-CTGAN         macroF1=nan G=nan (84s)
+13:28:45 INFO dataset=nslkdd seeds=[31337] variants=['C2-CTGAN', 'GenQ-CTGAN', 'S0', 'C1', 'C1b-noise', 'SupCon', 'C3-realpair', 'SCARF', 'C2-VAE', 'C2-GAN', 'GC-mask-GAN', 'LightGBM'] device=cuda
+13:28:47 INFO 
+ class  train   val  test  train_share  rare dataset  feature_dim  raw_features
+Normal  53874 13469  9711     0.534581 False  nslkdd          121            41
+   DoS  36741  9186  7458     0.364574 False  nslkdd          121            41
+ Probe   9325  2331  2421     0.092530 False  nslkdd          121            41
+   R2L    796   199  2754     0.007899  True  nslkdd          121            41
+   U2R     42    10   200     0.000417  True  nslkdd          121            41
+13:28:49 INFO training CTGAN for nslkdd seed 31337 (tag 9b6d09, 100778 rows, discrete ['protocol_type', 'service', 'flag', '__y__'])
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Attempting to run cuBLAS, but there was no current CUDA context! Attempting to set the primary context... (Triggered internally at /pytorch/aten/src/ATen/cuda/CublasHandlePool.cpp:335.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+14:23:09 INFO C2-CTGAN ep 0 loss~5.8947
+14:23:27 INFO C2-CTGAN ep 5 loss~5.7282
+14:23:42 INFO C2-CTGAN ep 10 loss~5.6880
+14:23:57 INFO C2-CTGAN ep 15 loss~5.6805
+14:24:13 INFO C2-CTGAN ep 20 loss~5.6680
+14:24:29 INFO C2-CTGAN ep 25 loss~5.6808
+14:24:46 INFO C2-CTGAN ep 30 loss~5.6802
+14:25:02 INFO C2-CTGAN ep 35 loss~5.6478
+14:25:18 INFO C2-CTGAN ep 40 loss~5.6117
+14:25:34 INFO C2-CTGAN ep 45 loss~5.6147
+14:25:47 INFO C2-CTGAN ep 49 loss~5.6398
+14:26:43 INFO DONE nslkdd s31337 C2-CTGAN           macroF1=0.5822 G=0.4391 (3476s)
+14:27:00 INFO DONE nslkdd s31337 GenQ-CTGAN         macroF1=nan G=nan (17s)
+14:28:47 INFO DONE nslkdd s31337 S0                 macroF1=0.5880 G=0.5134 (107s)
+14:28:50 INFO C1 ep 0 loss~5.0921
+14:29:05 INFO C1 ep 5 loss~4.7851
+14:29:22 INFO C1 ep 10 loss~4.7137
+14:29:38 INFO C1 ep 15 loss~4.7097
+14:29:54 INFO C1 ep 20 loss~4.6719
+14:30:10 INFO C1 ep 25 loss~4.6844
+14:30:27 INFO C1 ep 30 loss~4.6637
+14:30:42 INFO C1 ep 35 loss~4.6608
+14:30:58 INFO C1 ep 40 loss~4.6485
+14:31:13 INFO C1 ep 45 loss~4.6431
+14:31:25 INFO C1 ep 49 loss~4.6529
+14:32:20 INFO DONE nslkdd s31337 C1                 macroF1=0.6038 G=0.5221 (213s)
+14:32:23 INFO C1b-noise ep 0 loss~4.7350
+14:32:39 INFO C1b-noise ep 5 loss~4.4460
+14:32:57 INFO C1b-noise ep 10 loss~4.4291
+14:33:14 INFO C1b-noise ep 15 loss~4.4316
+14:33:32 INFO C1b-noise ep 20 loss~4.4270
+14:33:51 INFO C1b-noise ep 25 loss~4.4214
+14:34:09 INFO C1b-noise ep 30 loss~4.4195
+14:34:30 INFO C1b-noise ep 35 loss~4.4159
+14:34:47 INFO C1b-noise ep 40 loss~4.4180
+14:35:05 INFO C1b-noise ep 45 loss~4.4148
+14:35:26 INFO C1b-noise ep 49 loss~4.4118
+14:36:54 INFO DONE nslkdd s31337 C1b-noise          macroF1=0.5692 G=0.4745 (274s)
+14:37:00 INFO SupCon ep 0 loss~5.5727
+14:37:29 INFO SupCon ep 5 loss~5.4572
+14:37:58 INFO SupCon ep 10 loss~5.4254
+14:38:23 INFO SupCon ep 15 loss~5.4022
+14:38:49 INFO SupCon ep 20 loss~5.4150
+14:39:18 INFO SupCon ep 25 loss~5.4330
+14:39:46 INFO SupCon ep 30 loss~5.4391
+14:40:14 INFO SupCon ep 35 loss~5.4245
+14:40:42 INFO SupCon ep 40 loss~5.4124
+14:41:09 INFO SupCon ep 45 loss~5.4022
+14:41:32 INFO SupCon ep 49 loss~5.4328
+14:43:06 INFO DONE nslkdd s31337 SupCon             macroF1=0.5312 G=0.2597 (371s)
+14:43:10 INFO C3-realpair ep 0 loss~5.5806
+14:43:34 INFO C3-realpair ep 5 loss~5.4565
+14:43:51 INFO C3-realpair ep 10 loss~5.4327
+14:44:10 INFO C3-realpair ep 15 loss~5.4151
+14:44:29 INFO C3-realpair ep 20 loss~5.4180
+14:44:49 INFO C3-realpair ep 25 loss~5.4323
+14:45:05 INFO C3-realpair ep 30 loss~5.4510
+14:45:17 INFO C3-realpair ep 35 loss~5.4204
+14:45:33 INFO C3-realpair ep 40 loss~5.4218
+14:45:50 INFO C3-realpair ep 45 loss~5.4016
+14:46:04 INFO C3-realpair ep 49 loss~5.4355
+14:46:56 INFO DONE nslkdd s31337 C3-realpair        macroF1=0.5443 G=0.3914 (230s)
+14:46:58 INFO SCARF ep 0 loss~5.5165
+14:47:09 INFO SCARF ep 5 loss~5.2789
+14:47:20 INFO SCARF ep 10 loss~5.2540
+14:47:31 INFO SCARF ep 15 loss~5.2229
+14:47:42 INFO SCARF ep 20 loss~5.2329
+14:47:53 INFO SCARF ep 25 loss~5.2458
+14:48:03 INFO SCARF ep 30 loss~5.2029
+14:48:14 INFO SCARF ep 35 loss~5.2370
+14:48:25 INFO SCARF ep 40 loss~5.1877
+14:48:35 INFO SCARF ep 45 loss~5.1882
+14:48:43 INFO SCARF ep 49 loss~5.1975
+14:49:24 INFO DONE nslkdd s31337 SCARF              macroF1=0.6375 G=0.5610 (148s)
+14:49:25 INFO training vae generator for nslkdd seed 31337 (tag 8d0d9f)
+14:49:26 INFO cVAE ep 0 loss 4.556 rec 4.356 kl 1.003
+14:49:48 INFO cVAE ep 20 loss 2.846 rec 2.733 kl 0.028
+14:50:10 INFO cVAE ep 40 loss 2.836 rec 2.726 kl 0.028
+14:50:32 INFO cVAE ep 60 loss 2.846 rec 2.742 kl 0.026
+14:50:53 INFO cVAE ep 80 loss 2.832 rec 2.724 kl 0.027
+14:51:13 INFO cVAE ep 99 loss 2.846 rec 2.736 kl 0.028
+14:51:16 INFO C2-VAE ep 0 loss~5.5610
+14:51:27 INFO C2-VAE ep 5 loss~5.4379
+14:51:39 INFO C2-VAE ep 10 loss~5.4075
+14:51:51 INFO C2-VAE ep 15 loss~5.3935
+14:52:02 INFO C2-VAE ep 20 loss~5.3964
+14:52:14 INFO C2-VAE ep 25 loss~5.4180
+14:52:26 INFO C2-VAE ep 30 loss~5.4286
+14:52:37 INFO C2-VAE ep 35 loss~5.4122
+14:52:49 INFO C2-VAE ep 40 loss~5.4006
+14:53:01 INFO C2-VAE ep 45 loss~5.3880
+14:53:10 INFO C2-VAE ep 49 loss~5.4213
+14:53:51 INFO DONE nslkdd s31337 C2-VAE             macroF1=0.5541 G=0.2896 (266s)
+14:53:51 INFO training gan generator for nslkdd seed 31337 (tag b35e4b)
+/kaggle/working/gc-ids/gcids/generators.py:213: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  hist.append({"iter": it, "loss_d": float(loss_d), "loss_g": float(loss_g), "phase": phase})
+14:54:31 INFO cGAN it 800/8000 phase 1 d -1.100 g -0.518
+14:55:11 INFO cGAN it 1600/8000 phase 1 d -0.604 g -0.850
+14:55:51 INFO cGAN it 2400/8000 phase 1 d -0.460 g -0.335
+14:56:29 INFO cGAN it 3200/8000 phase 1 d -0.430 g -0.070
+14:57:08 INFO cGAN it 4000/8000 phase 1 d -0.383 g 0.163
+14:57:47 INFO cGAN it 4800/8000 phase 2 d -0.417 g -0.032
+14:58:25 INFO cGAN it 5600/8000 phase 2 d -0.419 g 0.084
+14:59:03 INFO cGAN it 6400/8000 phase 2 d -0.467 g 0.021
+14:59:42 INFO cGAN it 7200/8000 phase 2 d -0.469 g 0.093
+15:00:21 INFO cGAN it 8000/8000 phase 2 d -0.453 g 0.043
+15:00:23 INFO C2-GAN ep 0 loss~5.5753
+15:00:35 INFO C2-GAN ep 5 loss~5.4506
+15:00:47 INFO C2-GAN ep 10 loss~5.4178
+15:00:59 INFO C2-GAN ep 15 loss~5.4085
+15:01:11 INFO C2-GAN ep 20 loss~5.4085
+15:01:23 INFO C2-GAN ep 25 loss~5.4257
+15:01:35 INFO C2-GAN ep 30 loss~5.4371
+15:01:47 INFO C2-GAN ep 35 loss~5.4163
+15:01:59 INFO C2-GAN ep 40 loss~5.4025
+15:02:11 INFO C2-GAN ep 45 loss~5.3910
+15:02:21 INFO C2-GAN ep 49 loss~5.4263
+15:03:01 INFO DONE nslkdd s31337 C2-GAN             macroF1=0.6113 G=0.4957 (550s)
+15:03:04 INFO GC-mask-GAN ep 0 loss~3.1159
+15:03:16 INFO GC-mask-GAN ep 5 loss~2.6266
+15:03:29 INFO GC-mask-GAN ep 10 loss~2.5935
+15:03:42 INFO GC-mask-GAN ep 15 loss~2.5892
+15:03:55 INFO GC-mask-GAN ep 20 loss~2.6606
+15:04:08 INFO GC-mask-GAN ep 25 loss~2.5729
+15:04:21 INFO GC-mask-GAN ep 30 loss~2.5436
+15:04:33 INFO GC-mask-GAN ep 35 loss~2.5932
+15:04:45 INFO GC-mask-GAN ep 40 loss~2.5841
+15:04:58 INFO GC-mask-GAN ep 45 loss~2.6110
+15:05:08 INFO GC-mask-GAN ep 49 loss~2.5554
+15:05:48 INFO DONE nslkdd s31337 GC-mask-GAN        macroF1=0.5489 G=0.3803 (166s)
+/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+15:06:30 INFO DONE nslkdd s31337 LightGBM           macroF1=0.5453 G=0.3241 (42s)

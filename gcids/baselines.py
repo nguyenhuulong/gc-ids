@@ -13,14 +13,17 @@ def run_lightgbm(sp: Split, cfg: dict, seed: int) -> tuple[np.ndarray, dict]:
     import lightgbm as lgb
 
     clf = lgb.LGBMClassifier(
-        objective="multiclass", class_weight="balanced", n_estimators=cfg.get("n_estimators", 1000),
+        objective="binary" if sp.K == 2 else "multiclass", class_weight="balanced", n_estimators=cfg.get("n_estimators", 1000),
         learning_rate=cfg.get("lr", 0.05), num_leaves=cfg.get("num_leaves", 63), subsample=0.8, subsample_freq=1,
         colsample_bytree=0.8, random_state=seed, n_jobs=cfg.get("n_jobs", -1), verbose=-1)
     clf.fit(sp.X_tr, sp.y_tr, eval_set=[(sp.X_val, sp.y_val)],
             callbacks=[lgb.early_stopping(cfg.get("early_stopping", 50), verbose=False)])
-    proba = np.zeros((len(sp.X_te), sp.K), dtype=np.float32)
-    proba[:, clf.classes_] = clf.predict_proba(sp.X_te)
-    return proba, {"best_iteration": int(clf.best_iteration_ or 0)}
+    def predict(X: np.ndarray) -> np.ndarray:
+        out = np.zeros((len(X), sp.K), dtype=np.float32)
+        out[:, clf.classes_] = clf.predict_proba(X)
+        return out
+
+    return predict(sp.X_te), {"best_iteration": int(clf.best_iteration_ or 0), "_predict": predict}
 
 
 class FTTransformer(nn.Module):

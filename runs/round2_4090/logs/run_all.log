@@ -1,0 +1,289 @@
+
+[1;34m[2026-11-19 19:29:05] run_all.sh all  (host aibqp, data /home/aibqp/datasets, gpus 0 1 x 3, groups all)[0m
+
+[1;34m[2026-11-19 19:29:05] 1/6 environment setup (one time, ~5-10 min)[0m
+Requirement already satisfied: pip in /home/aibqp/quyen/factcheck-research/.venv/lib/python3.12/site-packages (26.3)
+Looking in indexes: https://download.pytorch.org/whl/cu128
+Requirement already satisfied: torch in /home/aibqp/miniconda3/lib/python3.12/site-packages (2.8.0)
+Requirement already satisfied: filelock in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (3.18.0)
+Requirement already satisfied: typing-extensions>=4.10.0 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (4.16.0)
+Requirement already satisfied: setuptools in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (79.0.1)
+Requirement already satisfied: sympy>=1.13.3 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (1.14.0)
+Requirement already satisfied: networkx in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (3.4.2)
+Requirement already satisfied: jinja2 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (3.1.6)
+Requirement already satisfied: fsspec in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (2025.3.0)
+Requirement already satisfied: nvidia-cuda-nvrtc-cu12==12.8.93 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (12.8.93)
+Requirement already satisfied: nvidia-cuda-runtime-cu12==12.8.90 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (12.8.90)
+Requirement already satisfied: nvidia-cuda-cupti-cu12==12.8.90 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (12.8.90)
+Requirement already satisfied: nvidia-cudnn-cu12==9.10.2.21 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (9.10.2.21)
+Requirement already satisfied: nvidia-cublas-cu12==12.8.4.1 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (12.8.4.1)
+Requirement already satisfied: nvidia-cufft-cu12==11.3.3.83 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (11.3.3.83)
+Requirement already satisfied: nvidia-curand-cu12==10.3.9.90 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (10.3.9.90)
+Requirement already satisfied: nvidia-cusolver-cu12==11.7.3.90 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (11.7.3.90)
+Requirement already satisfied: nvidia-cusparse-cu12==12.5.8.93 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (12.5.8.93)
+Requirement already satisfied: nvidia-cusparselt-cu12==0.7.1 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (0.7.1)
+Requirement already satisfied: nvidia-nccl-cu12==2.27.3 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (2.27.3)
+Requirement already satisfied: nvidia-nvtx-cu12==12.8.90 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (12.8.90)
+Requirement already satisfied: nvidia-nvjitlink-cu12==12.8.93 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (12.8.93)
+Requirement already satisfied: nvidia-cufile-cu12==1.13.1.3 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (1.13.1.3)
+Requirement already satisfied: triton==3.4.0 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch) (3.4.0)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from sympy>=1.13.3->torch) (1.3.0)
+Requirement already satisfied: MarkupSafe>=2.0 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from jinja2->torch) (3.0.2)
+Requirement already satisfied: ctgan==0.13.0 in /home/aibqp/quyen/factcheck-research/.venv/lib/python3.12/site-packages (0.13.0)
+Requirement already satisfied: pytest in /home/aibqp/quyen/factcheck-research/.venv/lib/python3.12/site-packages (9.2.0)
+Requirement already satisfied: tabulate in /home/aibqp/quyen/factcheck-research/.venv/lib/python3.12/site-packages (0.10.0)
+Requirement already satisfied: pyarrow in /home/aibqp/miniconda3/lib/python3.12/site-packages (20.0.0)
+Collecting kaggle
+  Downloading kaggle-2.2.5-py3-none-any.whl.metadata (17 kB)
+Requirement already satisfied: numpy<3,>=1.26 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from -r .req_notorch.txt (line 2)) (2.2.5)
+Requirement already satisfied: pandas>=2.1 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from -r .req_notorch.txt (line 3)) (2.3.0)
+Requirement already satisfied: scikit-learn>=1.4 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from -r .req_notorch.txt (line 4)) (1.7.2)
+Requirement already satisfied: scipy>=1.11 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from -r .req_notorch.txt (line 5)) (1.15.3)
+Requirement already satisfied: matplotlib>=3.8 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from -r .req_notorch.txt (line 6)) (3.10.3)
+Requirement already satisfied: pyyaml>=6.0 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from -r .req_notorch.txt (line 7)) (6.0.2)
+Requirement already satisfied: lightgbm>=4.3 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from -r .req_notorch.txt (line 8)) (4.7.0)
+Requirement already satisfied: torch>=2.3.0 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from ctgan==0.13.0) (2.8.0)
+Requirement already satisfied: tqdm>=4.29 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from ctgan==0.13.0) (4.66.5)
+Requirement already satisfied: rdt>=1.14.0 in /home/aibqp/quyen/factcheck-research/.venv/lib/python3.12/site-packages (from ctgan==0.13.0) (2.1.0)
+Requirement already satisfied: iniconfig>=2 in /home/aibqp/quyen/factcheck-research/.venv/lib/python3.12/site-packages (from pytest) (2.3.1)
+Requirement already satisfied: packaging>=24 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from pytest) (24.1)
+Requirement already satisfied: pluggy<2,>=1.6 in /home/aibqp/quyen/factcheck-research/.venv/lib/python3.12/site-packages (from pytest) (1.7.0)
+Requirement already satisfied: pygments>=2.15 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from pytest) (2.19.1)
+Collecting bleach (from kaggle)
+  Downloading bleach-6.4.0-py3-none-any.whl.metadata (32 kB)
+Collecting certifi>=2026.10.19 (from kaggle)
+  Downloading certifi-2026.10.23-py3-none-any.whl.metadata (2.5 kB)
+Collecting jupytext (from kaggle)
+  Downloading jupytext-1.19.6-py3-none-any.whl.metadata (15 kB)
+Collecting kagglesdk<1.0,>=0.1.38 (from kaggle)
+  Downloading kagglesdk-0.1.38-py3-none-any.whl.metadata (13 kB)
+Requirement already satisfied: protobuf in /home/aibqp/miniconda3/lib/python3.12/site-packages (from kaggle) (6.32.1)
+Requirement already satisfied: python-dateutil in /home/aibqp/miniconda3/lib/python3.12/site-packages (from kaggle) (2.9.0.post0)
+Requirement already satisfied: python-dotenv in /home/aibqp/miniconda3/lib/python3.12/site-packages (from kaggle) (1.1.0)
+Collecting python-slugify (from kaggle)
+  Downloading python_slugify-9.2.0-py3-none-any.whl.metadata (13 kB)
+Requirement already satisfied: requests in /home/aibqp/miniconda3/lib/python3.12/site-packages (from kaggle) (2.32.3)
+Requirement already satisfied: urllib3>=1.15.1 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from kaggle) (2.2.3)
+Requirement already satisfied: pytz>=2020.1 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from pandas>=2.1->-r .req_notorch.txt (line 3)) (2025.2)
+Requirement already satisfied: tzdata>=2022.7 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from pandas>=2.1->-r .req_notorch.txt (line 3)) (2025.2)
+Requirement already satisfied: joblib>=1.2.0 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from scikit-learn>=1.4->-r .req_notorch.txt (line 4)) (1.5.2)
+Requirement already satisfied: threadpoolctl>=3.1.0 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from scikit-learn>=1.4->-r .req_notorch.txt (line 4)) (3.6.0)
+Requirement already satisfied: contourpy>=1.0.1 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from matplotlib>=3.8->-r .req_notorch.txt (line 6)) (1.3.2)
+Requirement already satisfied: cycler>=0.10 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from matplotlib>=3.8->-r .req_notorch.txt (line 6)) (0.12.1)
+Requirement already satisfied: fonttools>=4.22.0 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from matplotlib>=3.8->-r .req_notorch.txt (line 6)) (4.58.4)
+Requirement already satisfied: kiwisolver>=1.3.1 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from matplotlib>=3.8->-r .req_notorch.txt (line 6)) (1.4.8)
+Requirement already satisfied: pillow>=8 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from matplotlib>=3.8->-r .req_notorch.txt (line 6)) (11.2.1)
+Requirement already satisfied: pyparsing>=2.3.1 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from matplotlib>=3.8->-r .req_notorch.txt (line 6)) (3.2.3)
+Requirement already satisfied: narwhals>=1.15 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from lightgbm>=4.3->-r .req_notorch.txt (line 8)) (2.24.0)
+Requirement already satisfied: six>=1.5 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from python-dateutil->kaggle) (1.17.0)
+Requirement already satisfied: Faker!=37.11.0,>=17 in /home/aibqp/quyen/factcheck-research/.venv/lib/python3.12/site-packages (from rdt>=1.14.0->ctgan==0.13.0) (40.54.0)
+Requirement already satisfied: filelock in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (3.18.0)
+Requirement already satisfied: typing-extensions>=4.10.0 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (4.16.0)
+Requirement already satisfied: setuptools in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (79.0.1)
+Requirement already satisfied: sympy>=1.13.3 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (1.14.0)
+Requirement already satisfied: networkx in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (3.4.2)
+Requirement already satisfied: jinja2 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (3.1.6)
+Requirement already satisfied: fsspec in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (2025.3.0)
+Requirement already satisfied: nvidia-cuda-nvrtc-cu12==12.8.93 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (12.8.93)
+Requirement already satisfied: nvidia-cuda-runtime-cu12==12.8.90 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (12.8.90)
+Requirement already satisfied: nvidia-cuda-cupti-cu12==12.8.90 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (12.8.90)
+Requirement already satisfied: nvidia-cudnn-cu12==9.10.2.21 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (9.10.2.21)
+Requirement already satisfied: nvidia-cublas-cu12==12.8.4.1 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (12.8.4.1)
+Requirement already satisfied: nvidia-cufft-cu12==11.3.3.83 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (11.3.3.83)
+Requirement already satisfied: nvidia-curand-cu12==10.3.9.90 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (10.3.9.90)
+Requirement already satisfied: nvidia-cusolver-cu12==11.7.3.90 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (11.7.3.90)
+Requirement already satisfied: nvidia-cusparse-cu12==12.5.8.93 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (12.5.8.93)
+Requirement already satisfied: nvidia-cusparselt-cu12==0.7.1 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (0.7.1)
+Requirement already satisfied: nvidia-nccl-cu12==2.27.3 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (2.27.3)
+Requirement already satisfied: nvidia-nvtx-cu12==12.8.90 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (12.8.90)
+Requirement already satisfied: nvidia-nvjitlink-cu12==12.8.93 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (12.8.93)
+Requirement already satisfied: nvidia-cufile-cu12==1.13.1.3 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (1.13.1.3)
+Requirement already satisfied: triton==3.4.0 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from torch>=2.3.0->ctgan==0.13.0) (3.4.0)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from sympy>=1.13.3->torch>=2.3.0->ctgan==0.13.0) (1.3.0)
+Collecting webencodings (from bleach->kaggle)
+  Downloading webencodings-0.6.1-py3-none-any.whl.metadata (3.4 kB)
+Requirement already satisfied: MarkupSafe>=2.0 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from jinja2->torch>=2.3.0->ctgan==0.13.0) (3.0.2)
+Requirement already satisfied: markdown-it-py>=1.0 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from jupytext->kaggle) (4.0.0)
+Collecting mdit-py-plugins (from jupytext->kaggle)
+  Downloading mdit_py_plugins-0.7.0-py3-none-any.whl.metadata (2.9 kB)
+Collecting nbformat (from jupytext->kaggle)
+  Downloading nbformat-5.11.1-py3-none-any.whl.metadata (3.7 kB)
+Requirement already satisfied: mdurl~=0.1 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from markdown-it-py>=1.0->jupytext->kaggle) (0.1.2)
+Collecting fastjsonschema>=2.15 (from nbformat->jupytext->kaggle)
+  Downloading fastjsonschema-2.22.3-py3-none-any.whl.metadata (2.1 kB)
+Requirement already satisfied: jsonschema>=2.6 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from nbformat->jupytext->kaggle) (4.23.0)
+Collecting jupyter-core!=5.0.*,>=4.12 (from nbformat->jupytext->kaggle)
+  Downloading jupyter_core-5.9.1-py3-none-any.whl.metadata (1.5 kB)
+Collecting traitlets>=5.1 (from nbformat->jupytext->kaggle)
+  Downloading traitlets-5.16.1-py3-none-any.whl.metadata (10 kB)
+Requirement already satisfied: attrs>=22.2.0 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from jsonschema>=2.6->nbformat->jupytext->kaggle) (25.3.0)
+Requirement already satisfied: jsonschema-specifications>=2023.03.6 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from jsonschema>=2.6->nbformat->jupytext->kaggle) (2025.4.1)
+Requirement already satisfied: referencing>=0.28.4 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from jsonschema>=2.6->nbformat->jupytext->kaggle) (0.36.2)
+Requirement already satisfied: rpds-py>=0.7.1 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from jsonschema>=2.6->nbformat->jupytext->kaggle) (0.25.0)
+Requirement already satisfied: platformdirs>=2.5 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from jupyter-core!=5.0.*,>=4.12->nbformat->jupytext->kaggle) (3.10.0)
+Collecting text-unidecode>=1.3 (from python-slugify->kaggle)
+  Downloading text_unidecode-1.3-py2.py3-none-any.whl.metadata (2.4 kB)
+Requirement already satisfied: charset-normalizer<4,>=2 in /home/aibqp/miniconda3/lib/python3.12/site-packages (from requests->kaggle) (3.3.2)
+Requirement already satisfied: idna<4,>=2.5 in /home/aibqp/quyen/lifemate/venv/lib/python3.12/site-packages (from requests->kaggle) (3.20)
+Downloading kaggle-2.2.5-py3-none-any.whl (140 kB)
+Downloading kagglesdk-0.1.38-py3-none-any.whl (290 kB)
+Downloading certifi-2026.10.23-py3-none-any.whl (135 kB)
+Downloading bleach-6.4.0-py3-none-any.whl (165 kB)
+Downloading jupytext-1.19.6-py3-none-any.whl (230 kB)
+Downloading mdit_py_plugins-0.7.0-py3-none-any.whl (72 kB)
+Downloading nbformat-5.11.1-py3-none-any.whl (79 kB)
+Downloading fastjsonschema-2.22.3-py3-none-any.whl (28 kB)
+Downloading jupyter_core-5.9.1-py3-none-any.whl (29 kB)
+Downloading traitlets-5.16.1-py3-none-any.whl (86 kB)
+Downloading python_slugify-9.2.0-py3-none-any.whl (17 kB)
+Downloading text_unidecode-1.3-py2.py3-none-any.whl (78 kB)
+Downloading webencodings-0.6.1-py3-none-any.whl (8.7 kB)
+Installing collected packages: text-unidecode, webencodings, traitlets, python-slugify, fastjsonschema, certifi, mdit-py-plugins, jupyter-core, bleach, kagglesdk, nbformat, jupytext, kaggle
+  Attempting uninstall: certifi
+    Found existing installation: certifi 2024.8.30
+    Not uninstalling certifi at /home/aibqp/miniconda3/lib/python3.12/site-packages, outside environment /home/aibqp/quyen/factcheck-research/.venv
+    Can't uninstall 'certifi'. No files were found to uninstall.
+
+Successfully installed bleach-6.4.0 certifi-2026.10.23 fastjsonschema-2.22.3 jupyter-core-5.9.1 jupytext-1.19.6 kaggle-2.2.5 kagglesdk-0.1.38 mdit-py-plugins-0.7.0 nbformat-5.11.1 python-slugify-9.2.0 text-unidecode-1.3 traitlets-5.16.1 webencodings-0.6.1
+torch 2.8.0+cu128 cuda 12.8 GPUs 2 ['NVIDIA GeForce RTX 4090', 'NVIDIA GeForce RTX 4090']
+ctgan 0.13.0 lightgbm 4.7.0
+environment ready (gcids)
+
+[1;34m[2026-11-19 19:29:15] 2/6 data: download (if missing) into /home/aibqp/datasets, link and check every dataset[0m
+download folder: /home/aibqp/datasets   Kaggle API token: found
+GET     NSL-KDD (GitHub mirror defcom17/NSL_KDD)
+    KDDTrain+.txt: 18 / 18 MB
+    KDDTest+.txt: 3 / 3 MB
+    KDDTest-21.txt: 2 / 2 MB
+OK      NSL-KDD verified (125,973 / 22,544 records)
+GET     UNSW-NB15 (Kaggle mrwellsdavid/unsw-nb15)
+    kaggle datasets download mrwellsdavid/unsw-nb15 -> /home/aibqp/datasets/unswnb15/kaggle
+Dataset URL: https://www.kaggle.com/datasets/mrwellsdavid/unsw-nb15
+License(s): unknown
+Downloading unsw-nb15.zip to /home/aibqp/datasets/unswnb15/kaggle
+  0%|          | 0.00/149M [00:00<?, ?B/s]  1%|          | 1.00M/149M [00:01<03:36, 717kB/s]  1%|▏         | 2.00M/149M [00:01<01:46, 1.45MB/s]  2%|▏         | 3.00M/149M [00:01<01:05, 2.33MB/s]  3%|▎         | 5.00M/149M [00:01<00:34, 4.40MB/s]  5%|▍         | 7.00M/149M [00:02<00:21, 6.80MB/s]  6%|▌         | 9.00M/149M [00:02<00:16, 8.91MB/s]  7%|▋         | 11.0M/149M [00:02<00:14, 9.92MB/s]  9%|▊         | 13.0M/149M [00:02<00:14, 9.84MB/s] 10%|█         | 15.0M/149M [00:02<00:12, 11.6MB/s] 11%|█▏        | 17.0M/149M [00:02<00:10, 13.5MB/s] 13%|█▎        | 19.0M/149M [00:02<00:09, 14.9MB/s] 15%|█▍        | 22.0M/149M [00:03<00:08, 15.6MB/s] 16%|█▌        | 24.0M/149M [00:03<00:08, 14.8MB/s] 17%|█▋        | 26.0M/149M [00:03<00:09, 14.0MB/s] 19%|█▉        | 29.0M/149M [00:03<00:07, 17.4MB/s] 21%|██        | 31.0M/149M [00:03<00:07, 17.4MB/s] 22%|██▏       | 33.0M/149M [00:03<00:06, 17.9MB/s] 23%|██▎       | 35.0M/149M [00:03<00:06, 18.6MB/s] 25%|██▍       | 37.0M/149M [00:04<00:07, 16.4MB/s] 27%|██▋       | 40.0M/149M [00:04<00:06, 18.6MB/s] 28%|██▊       | 42.0M/149M [00:04<00:05, 19.2MB/s] 30%|██▉       | 44.0M/149M [00:04<00:05, 19.3MB/s] 31%|███       | 46.0M/149M [00:04<00:05, 19.6MB/s] 32%|███▏      | 48.0M/149M [00:04<00:06, 17.0MB/s] 34%|███▍      | 51.0M/149M [00:04<00:05, 19.1MB/s] 36%|███▌      | 53.0M/149M [00:04<00:05, 19.6MB/s] 37%|███▋      | 55.0M/149M [00:04<00:05, 19.6MB/s] 38%|███▊      | 57.0M/149M [00:05<00:04, 19.8MB/s] 40%|███▉      | 59.0M/149M [00:05<00:05, 17.1MB/s] 42%|████▏     | 62.0M/149M [00:05<00:04, 19.3MB/s] 43%|████▎     | 64.0M/149M [00:05<00:04, 19.7MB/s] 44%|████▍     | 66.0M/149M [00:05<00:04, 19.6MB/s] 46%|████▌     | 68.0M/149M [00:05<00:04, 20.0MB/s] 47%|████▋     | 70.0M/149M [00:05<00:04, 19.8MB/s] 48%|████▊     | 72.0M/149M [00:05<00:04, 20.0MB/s] 50%|████▉     | 74.0M/149M [00:06<00:04, 17.2MB/s] 52%|█████▏    | 77.0M/149M [00:06<00:03, 19.3MB/s] 53%|█████▎    | 79.0M/149M [00:06<00:03, 19.6MB/s] 54%|█████▍    | 81.0M/149M [00:06<00:03, 19.5MB/s] 56%|█████▋    | 84.0M/149M [00:06<00:03, 18.5MB/s] 58%|█████▊    | 86.0M/149M [00:06<00:03, 18.9MB/s] 59%|█████▉    | 88.0M/149M [00:06<00:04, 15.5MB/s] 60%|██████    | 90.0M/149M [00:07<00:04, 13.7MB/s] 62%|██████▏   | 93.0M/149M [00:07<00:04, 14.7MB/s] 65%|██████▌   | 97.0M/149M [00:07<00:03, 16.5MB/s] 68%|██████▊   | 101M/149M [00:07<00:02, 17.7MB/s]  70%|██████▉   | 104M/149M [00:07<00:02, 17.4MB/s] 72%|███████▏  | 108M/149M [00:08<00:02, 18.3MB/s] 75%|███████▌  | 112M/149M [00:08<00:02, 18.8MB/s] 77%|███████▋  | 115M/149M [00:08<00:01, 18.3MB/s] 80%|███████▉  | 119M/149M [00:08<00:01, 18.8MB/s] 83%|████████▎ | 123M/149M [00:08<00:01, 19.2MB/s] 85%|████████▍ | 126M/149M [00:09<00:01, 18.5MB/s] 87%|████████▋ | 130M/149M [00:09<00:01, 19.0MB/s] 90%|████████▉ | 134M/149M [00:09<00:00, 19.3MB/s] 92%|█████████▏| 137M/149M [00:09<00:00, 18.7MB/s] 95%|█████████▍| 141M/149M [00:09<00:00, 18.2MB/s] 97%|█████████▋| 144M/149M [00:10<00:00, 17.6MB/s] 98%|█████████▊| 146M/149M [00:10<00:00, 16.6MB/s] 99%|█████████▉| 148M/149M [00:10<00:00, 15.4MB/s]100%|██████████| 149M/149M [00:10<00:00, 15.0MB/s]
+
+OK      UNSW-NB15 verified (175,341 / 82,332 records)
+GET     CIC-IDS2017 (Kaggle chethuhn/network-intrusion-dataset, MachineLearningCVE, ~230 MB)
+    kaggle datasets download chethuhn/network-intrusion-dataset -> /home/aibqp/datasets/cicids2017/kaggle
+Dataset URL: https://www.kaggle.com/datasets/chethuhn/network-intrusion-dataset
+License(s): CC0-1.0
+Downloading network-intrusion-dataset.zip to /home/aibqp/datasets/cicids2017/kaggle
+  0%|          | 0.00/230M [00:00<?, ?B/s]  0%|          | 1.00M/230M [00:01<04:39, 857kB/s]  1%|          | 2.00M/230M [00:01<02:20, 1.70MB/s]  1%|▏         | 3.00M/230M [00:01<01:28, 2.67MB/s]  2%|▏         | 5.00M/230M [00:01<00:48, 4.86MB/s]  3%|▎         | 8.00M/230M [00:01<00:26, 8.88MB/s]  4%|▍         | 10.0M/230M [00:01<00:20, 11.0MB/s]  6%|▌         | 13.0M/230M [00:02<00:15, 14.3MB/s]  7%|▋         | 16.0M/230M [00:02<00:13, 17.0MB/s]  8%|▊         | 19.0M/230M [00:02<00:12, 17.9MB/s] 10%|▉         | 22.0M/230M [00:02<00:11, 18.6MB/s] 11%|█         | 25.0M/230M [00:02<00:10, 21.0MB/s] 12%|█▏        | 28.0M/230M [00:02<00:09, 23.4MB/s] 13%|█▎        | 31.0M/230M [00:02<00:08, 24.9MB/s] 15%|█▍        | 34.0M/230M [00:02<00:09, 22.7MB/s] 16%|█▌        | 37.0M/230M [00:03<00:09, 21.4MB/s] 18%|█▊        | 41.0M/230M [00:03<00:08, 23.5MB/s] 19%|█▉        | 44.0M/230M [00:03<00:08, 23.7MB/s] 20%|██        | 47.0M/230M [00:03<00:07, 25.5MB/s] 22%|██▏       | 50.0M/230M [00:03<00:08, 22.7MB/s] 23%|██▎       | 53.0M/230M [00:03<00:07, 24.3MB/s] 24%|██▍       | 56.0M/230M [00:03<00:07, 23.5MB/s] 26%|██▌       | 59.0M/230M [00:04<00:07, 22.8MB/s] 27%|██▋       | 62.0M/230M [00:04<00:07, 23.4MB/s] 29%|██▊       | 66.0M/230M [00:04<00:07, 23.6MB/s] 30%|███       | 69.0M/230M [00:04<00:07, 24.0MB/s] 31%|███▏      | 72.0M/230M [00:04<00:07, 22.7MB/s] 33%|███▎      | 76.0M/230M [00:04<00:06, 23.1MB/s] 35%|███▍      | 80.0M/230M [00:04<00:06, 24.9MB/s] 36%|███▌      | 83.0M/230M [00:05<00:06, 24.3MB/s] 37%|███▋      | 86.0M/230M [00:05<00:06, 22.9MB/s] 39%|███▊      | 89.0M/230M [00:05<00:06, 22.1MB/s] 40%|████      | 92.0M/230M [00:05<00:06, 21.4MB/s] 42%|████▏     | 96.0M/230M [00:05<00:05, 23.7MB/s] 43%|████▎     | 99.0M/230M [00:05<00:06, 22.5MB/s] 45%|████▍     | 103M/230M [00:06<00:05, 24.3MB/s]  47%|████▋     | 107M/230M [00:06<00:04, 25.7MB/s] 48%|████▊     | 110M/230M [00:06<00:05, 23.9MB/s] 49%|████▉     | 113M/230M [00:06<00:05, 20.6MB/s] 51%|█████     | 117M/230M [00:06<00:05, 21.7MB/s] 52%|█████▏    | 120M/230M [00:06<00:05, 21.1MB/s] 54%|█████▍    | 124M/230M [00:07<00:04, 23.2MB/s] 56%|█████▌    | 128M/230M [00:07<00:04, 24.9MB/s] 57%|█████▋    | 131M/230M [00:07<00:04, 23.2MB/s] 58%|█████▊    | 134M/230M [00:07<00:04, 24.5MB/s] 60%|█████▉    | 137M/230M [00:07<00:04, 21.3MB/s] 61%|██████    | 140M/230M [00:07<00:04, 22.1MB/s] 63%|██████▎   | 144M/230M [00:07<00:03, 22.7MB/s] 64%|██████▍   | 148M/230M [00:08<00:03, 23.1MB/s] 66%|██████▌   | 151M/230M [00:08<00:03, 23.5MB/s] 67%|██████▋   | 155M/230M [00:08<00:03, 23.7MB/s] 69%|██████▉   | 159M/230M [00:08<00:02, 25.2MB/s] 71%|███████   | 162M/230M [00:08<00:02, 25.0MB/s] 72%|███████▏  | 166M/230M [00:08<00:02, 24.7MB/s] 74%|███████▍  | 170M/230M [00:09<00:02, 24.4MB/s] 75%|███████▌  | 173M/230M [00:09<00:02, 24.4MB/s] 77%|███████▋  | 177M/230M [00:09<00:02, 24.3MB/s] 79%|███████▉  | 181M/230M [00:09<00:02, 24.2MB/s] 80%|████████  | 184M/230M [00:09<00:01, 24.3MB/s] 81%|████████▏ | 187M/230M [00:09<00:01, 25.3MB/s] 83%|████████▎ | 190M/230M [00:09<00:01, 23.8MB/s] 84%|████████▍ | 193M/230M [00:10<00:01, 23.9MB/s] 85%|████████▌ | 196M/230M [00:10<00:01, 23.8MB/s] 87%|████████▋ | 199M/230M [00:10<00:01, 24.0MB/s] 88%|████████▊ | 202M/230M [00:10<00:01, 24.0MB/s] 89%|████████▉ | 205M/230M [00:10<00:01, 24.2MB/s] 91%|█████████ | 208M/230M [00:10<00:00, 23.7MB/s] 92%|█████████▏| 211M/230M [00:11<00:01, 14.1MB/s] 93%|█████████▎| 213M/230M [00:11<00:01, 14.2MB/s] 94%|█████████▍| 216M/230M [00:11<00:00, 16.4MB/s] 96%|█████████▌| 220M/230M [00:11<00:00, 19.7MB/s] 97%|█████████▋| 223M/230M [00:11<00:00, 19.1MB/s] 98%|█████████▊| 226M/230M [00:11<00:00, 21.3MB/s]100%|█████████▉| 229M/230M [00:12<00:00, 20.7MB/s]100%|██████████| 230M/230M [00:12<00:00, 20.0MB/s]
+
+OK      CIC-IDS2017 present
+OK      nslkdd/KDDTrain+.txt <- /home/aibqp/datasets/nslkdd/KDDTrain+.txt
+OK      nslkdd/KDDTest+.txt <- /home/aibqp/datasets/nslkdd/KDDTest+.txt
+OK      unswnb15/UNSW_NB15_training-set.csv <- /home/aibqp/datasets/unswnb15/kaggle/UNSW_NB15_training-set.csv
+OK      unswnb15/UNSW_NB15_testing-set.csv <- /home/aibqp/datasets/unswnb15/kaggle/UNSW_NB15_testing-set.csv
+OK      cicids2017 <- /home/aibqp/datasets/cicids2017/kaggle (8 files)
+19:29:51 WARNING UNSW-NB15 partition files are swapped (training-set.csv has 82,332 rows); swapping to the paper's convention: train 175,341 / test 82,332
+19:29:51 INFO UNSW-NB15 raw feature count (without id/label/attack_cat): 42
+19:29:51 INFO CIC-IDS2017: cleaning 8 files (one time, cached in data/cicids2017/_cache/clean_9589ba333b6b.pkl)
+19:30:27 INFO CIC-IDS2017 class table after cleaning:
+__y__
+BENIGN        150000
+DoS            50000
+DDoS           50000
+PortScan       50000
+BruteForce      9150
+WebAttack       2143
+Bot             1948
+19:30:28 WARNING UNSW-NB15 partition files are swapped (training-set.csv has 82,332 rows); swapping to the paper's convention: train 175,341 / test 82,332
+19:30:28 INFO UNSW-NB15 raw feature count (without id/label/attack_cat): 42
+19:30:28 INFO CIC-IDS2017 class table after cleaning:
+__y__
+BENIGN        150000
+DoS            50000
+DDoS           50000
+PortScan       50000
+BruteForce      9150
+WebAttack       2143
+Bot             1948
+19:30:29 WARNING UNSW-NB15 partition files are swapped (training-set.csv has 82,332 rows); swapping to the paper's convention: train 175,341 / test 82,332
+19:30:29 INFO UNSW-NB15 raw feature count (without id/label/attack_cat): 42
+19:30:30 WARNING UNSW-NB15 partition files are swapped (training-set.csv has 82,332 rows); swapping to the paper's convention: train 175,341 / test 82,332
+19:30:30 INFO UNSW-NB15 raw feature count (without id/label/attack_cat): 42
+19:30:30 INFO CIC-IDS2017 class table after cleaning:
+__y__
+BENIGN        150000
+DoS            50000
+DDoS           50000
+PortScan       50000
+BruteForce      9150
+WebAttack       2143
+Bot             1948
+19:30:30 INFO CIC-IDS2017 class table after cleaning:
+__y__
+BENIGN        150000
+DoS            50000
+DDoS           50000
+PortScan       50000
+BruteForce      9150
+WebAttack       2143
+Bot             1948
+19:30:31 INFO CIC-IDS2017 class table after cleaning:
+__y__
+BENIGN        150000
+DoS            50000
+DDoS           50000
+PortScan       50000
+BruteForce      9150
+WebAttack       2143
+Bot             1948
+19:30:31 WARNING UNSW-NB15 partition files are swapped (training-set.csv has 82,332 rows); swapping to the paper's convention: train 175,341 / test 82,332
+19:30:31 INFO UNSW-NB15 raw feature count (without id/label/attack_cat): 42
+data check 2026-11-19 19:29:50  (data root: /home/aibqp/quyen/gc-ids/data)
+[OK     ] nslkdd: train 125973 / test 22544 records, 122 input dims, classes ['Normal', 'DoS', 'Probe', 'R2L', 'U2R'], rare ['R2L', 'U2R'] (0s)
+          note: KDDTest+ contains attack subtypes that do not occur in KDDTrain+ (known NSL-KDD property).
+          test counts: Normal 9711, DoS 7458, Probe 2421, R2L 2754, U2R 200
+[OK     ] unswnb15: train 175341 / test 82332 records, 192 input dims, classes ['Normal', 'Analysis', 'Backdoor', 'DoS', 'Exploits', 'Fuzzers', 'Generic', 'Reconnaissance', 'Shellcode', 'Worms'], rare ['Analysis', 'Backdoor', 'Shellcode', 'Worms'] (1s)
+          test counts: Normal 37000, Analysis 677, Backdoor 583, DoS 4089, Exploits 11132, Fuzzers 6062, Generic 18871, Reconnaissance 3496, Shellcode 378, Worms 44
+[OK     ] cicids2017: train 219268 / test 93973 records, 69 input dims, classes ['BENIGN', 'Bot', 'BruteForce', 'DDoS', 'DoS', 'PortScan', 'WebAttack'], rare ['Bot', 'WebAttack'] (36s)
+          note: files: ['Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv', 'Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv', 'Friday-WorkingHours-Morning.pcap_ISCX.csv', 'Monday-WorkingHours.pcap_ISCX.csv', 'Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv', 'Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv', 'Tuesday-WorkingHours.pcap_ISCX.csv', 'Wednesday-workingHours.pcap_ISCX.csv']
+          note: dropped constant columns: ['bwdpshflags', 'bwdurgflags', 'fwdavgbytesbulk', 'fwdavgpacketsbulk', 'fwdavgbulkrate', 'bwdavgbytesbulk', 'bwdavgpacketsbulk', 'bwdavgbulkrate']
+          note: dropped families with < 500 records: {'Infiltration': 36, 'Heartbleed': 11}
+          note: caps: benign 150000, attack 50000; fixed stratified 70%/30% split (seed 0)
+          test counts: BENIGN 45000, Bot 585, BruteForce 2745, DDoS 15000, DoS 15000, PortScan 15000, WebAttack 643
+          protocol column: False, destination port: True, IP columns: False
+[OK     ] x_nslkdd2unswnb15: 18 dims ['duration', 'src_bytes', 'dst_bytes', 'same_ip_port']..., train 100778, target test 82332 (attack share 0.55), in-domain test 22544
+[OK     ] x_nslkdd2cicids2017: 14 dims ['duration', 'src_bytes', 'dst_bytes', 'same_ip_port']..., train 100778, target test 93973 (attack share 0.52), in-domain test 22544
+[OK     ] x_unswnb152nslkdd: 18 dims ['duration', 'src_bytes', 'dst_bytes', 'same_ip_port']..., train 140272, target test 22544 (attack share 0.57), in-domain test 82332
+[OK     ] x_unswnb152cicids2017: 14 dims ['duration', 'src_bytes', 'dst_bytes', 'same_ip_port']..., train 140272, target test 93973 (attack share 0.52), in-domain test 82332
+[OK     ] x_cicids20172nslkdd: 14 dims ['duration', 'src_bytes', 'dst_bytes', 'same_ip_port']..., train 175414, target test 22544 (attack share 0.57), in-domain test 93973
+[OK     ] x_cicids20172unswnb15: 14 dims ['duration', 'src_bytes', 'dst_bytes', 'same_ip_port']..., train 175414, target test 82332 (attack share 0.55), in-domain test 93973
+
+[1;34m[2026-11-19 19:30:32] 3/6 unit tests (~2-3 min)[0m
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+30 passed, 4 warnings in 76.93s (0:01:16)
+
+[1;34m[2026-11-19 19:31:51] 4/6 smoke test: the whole queue on synthetic data (~5 min)[0m
+30/30 runs done, 0 chunk(s) given up
+
+[1;34m[2026-11-19 19:40:53] 5/6 experiments on GPU(s) [0 1] x 3 workers  (plan plans/round2_4090.yaml; progress: bash run_all.sh status)[0m
+e3_scarce                    0 /   840 done (  0.0%)
+e1_ddpm                      0 /   120 done (  0.0%)
+e2_labelfree                 0 /   100 done (  0.0%)
+e6_cic                       0 /   180 done (  0.0%)
+e7_cross                     0 /   400 done (  0.0%)
+e4_full                      0 /   200 done (  0.0%)
+e5_sweep                     0 /   180 done (  0.0%)
+e8_cic_scarce                0 /   160 done (  0.0%)
+running chunks: []
+no STOP file
+started 6 workers; logs in runs/round2_4090/logs; stop cleanly with: touch runs/round2_4090/STOP
+Terminated
+
+[1;34m[2026-11-20 05:54:22] 6/6 analysis and results zip[0m
+
+[1;34m[2026-11-20 05:54:22] analysis (PREREG.md) on all results so far[0m
+800 records; wrote runs/round2_4090/analysis/numbers_round2.json, report_round2.md, all_runs.csv
+  H1: 2 part(s)
+  H2: 5 part(s)
+  H3: 5 part(s)
+  H4: 7 part(s)
+  H5: 4 part(s)
+  H6: 2 part(s)
+  H7: 0 part(s)  (no data yet)
+  H8: 2 part(s)
