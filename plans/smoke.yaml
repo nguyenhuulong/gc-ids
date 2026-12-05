@@ -1,0 +1,25 @@
+# Smoke test on synthetic toy data (CPU or GPU): python -m gcids.queue run --plan plans/smoke.yaml --gpus 0 --per-gpu 2
+name: smoke
+data_root: data
+device: auto
+groups:
+  - name: main
+    datasets: [toy]
+    seeds: [1, 2]
+    budget: configs/smoke.yaml
+    variants: [S0, C1, SupCon, C2-GAN, C2-DDPM, G-DDPM-edit, G-VAE-recon, LightGBM]
+  - name: scarce
+    datasets: [toy]
+    seeds: [1, 2]
+    budget: configs/smoke.yaml
+    variants: [S0, C1, SupCon, C3-realpair, C2-DDPM, G-DDPM-edit]
+    modifiers:
+      - {suffix: "@lab0.05", labels: {fraction: 0.05}}
+  - name: sweep
+    datasets: [toy]
+    seeds: [1]
+    budget: configs/smoke.yaml
+    variants: [C1b-noise]
+    modifiers:
+      - {suffix: "@tau0.1", pretrain: {tau: 0.1}}
+      - {suffix: "@proj256", pretrain: {proj_dim: 256}}

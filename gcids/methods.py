@@ -5,7 +5,7 @@ import math
 
 import torch
 
-from .generators import GenWrapper
+from .generators import GenWrapper, PoolGen
 from .losses import nt_xent, supcon
 from .models import Encoder, ProjectionHead
 from .utils import get_logger
@@ -19,12 +19,24 @@ METHOD_SPECS: dict[str, dict] = {
     "C1b-mixup": {"views": "mixup"},
     "C2-VAE": {"views": "gen", "gen": "vae"},
     "C2-GAN": {"views": "gen", "gen": "gan"},
+    "C2-CTGAN": {"views": "gen", "gen": "ctgan"},
     "SupCon": {"views": "noise", "loss": "supcon"},
     "C3-realpair": {"views": "realpair"},
     "GC-mask-GAN": {"views": "gen", "gen": "gan", "loss": "ntxent_mask"},
     "GC-mask-VAE": {"views": "gen", "gen": "vae", "loss": "ntxent_mask"},
     "SCARF": {"views": "scarf"},
+    # revision round 2
+    "C2-DDPM": {"views": "gen", "gen": "ddpm"},
+    "G-DDPM-edit": {"views": "lfgen", "lf": "ddpmedit"},   # label-free generative view (SDEdit)
+    "G-VAE-recon": {"views": "lfgen", "lf": "vaerecon"},   # label-free generative view (VAE reconstruction)
 }
+
+# methods whose pretraining never reads a label (views and loss are label-free)
+LABEL_FREE = {"C1", "C1b-noise", "SCARF", "G-DDPM-edit", "G-VAE-recon"}
+
+
+def needs_labelfree(method: str) -> str | None:
+    return METHOD_SPECS.get(method, {}).get("lf")
 
 
 def needs_generator(method: str) -> str | None:
@@ -75,6 +87,8 @@ class ViewMaker:
                 use = (torch.rand(len(x), 1, device=x.device) < self.p_gen).float()
                 a = use * a + (1 - use) * self.noise(x)
             return a, self.noise(x)
+        if k == "lfgen":
+            return self.gen(x), self.noise(x)
         if k == "realpair":
             return self.noise(x), self.noise(self.partner(y))
         if k == "scarf":
@@ -86,12 +100,28 @@ class ViewMaker:
         raise ValueError(k)
 
 
-def pretrain(method: str, X: torch.Tensor, y: torch.Tensor, K: int, cfg: dict, gen: GenWrapper | None,
-             seed: int) -> tuple[Encoder, ProjectionHead, list[dict]]:
+def _loss(kind: str, z1, z2, yy, tau):
+    if kind == "supcon":
+        return supcon(z1, z2, yy, tau)
+    if kind == "ntxent_mask":
+        return nt_xent(z1, z2, tau, labels=yy, mask_same_class=True)
+    return nt_xent(z1, z2, tau)
+
+
+def pretrain(method: str, X: torch.Tensor, y: torch.Tensor, K: int, cfg: dict, gen,
+             seed: int, X_unl: torch.Tensor | None = None) -> tuple[Encoder, ProjectionHead, list[dict]]:
+    """Contrastive pretraining. With ``X_unl`` (label-scarce protocol: X, y are the LABELLED part only):
+    label-free methods pretrain on all of X_unl; label-aware methods optimise a semi-supervised objective,
+    NT-Xent with Gaussian-noise views on X_unl plus ``semi_lambda`` x their own label-aware loss on labelled batches."""
+    if X_unl is not None and method in LABEL_FREE:
+        X, y = X_unl, torch.zeros(len(X_unl), dtype=torch.long, device=X_unl.device)
+        X_unl = None
+    if X_unl is not None:
+        return _pretrain_semi(method, X, y, K, cfg, gen, seed, X_unl)
     dev = X.device
     torch.manual_seed(seed)
     enc = Encoder(X.shape[1], tuple(cfg.get("hidden", (512, 256))), cfg.get("out_dim", 128), cfg.get("dropout", 0.3)).to(dev)
-    proj = ProjectionHead(cfg.get("out_dim", 128), 64, 64).to(dev)
+    proj = ProjectionHead(cfg.get("out_dim", 128), cfg.get("proj_dim", 64), cfg.get("proj_dim", 64)).to(dev)
     epochs, bs, tau = cfg.get("epochs", 100), cfg.get("batch", 256), cfg.get("tau", 0.5)
     opt = torch.optim.Adam(list(enc.parameters()) + list(proj.parameters()), lr=cfg.get("lr", 1e-3),
                            weight_decay=cfg.get("weight_decay", 0.0))
@@ -112,12 +142,7 @@ def pretrain(method: str, X: torch.Tensor, y: torch.Tensor, K: int, cfg: dict, g
                 v1, v2 = vm(x, yy)
             z = proj(enc(torch.cat([v1, v2], 0)))
             z1, z2 = z[:bs], z[bs:]
-            if loss_kind == "supcon":
-                loss = supcon(z1, z2, yy, tau)
-            elif loss_kind == "ntxent_mask":
-                loss = nt_xent(z1, z2, tau, labels=yy, mask_same_class=True)
-            else:
-                loss = nt_xent(z1, z2, tau)
+            loss = _loss(loss_kind, z1, z2, yy, tau)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
@@ -127,6 +152,49 @@ def pretrain(method: str, X: torch.Tensor, y: torch.Tensor, K: int, cfg: dict, g
         if ep % max(1, epochs // 10) == 0 or ep == epochs - 1:
             hist.append({"epoch": ep, "loss_sampled": tot / max(1, math.ceil(nb / 50))})
             log.info("%s ep %d loss~%.4f", method, ep, hist[-1]["loss_sampled"])
+    enc.eval(); proj.eval()
+    return enc, proj, hist
+
+
+def _pretrain_semi(method, X, y, K, cfg, gen, seed, X_unl):
+    dev = X.device
+    torch.manual_seed(seed)
+    enc = Encoder(X.shape[1], tuple(cfg.get("hidden", (512, 256))), cfg.get("out_dim", 128), cfg.get("dropout", 0.3)).to(dev)
+    proj = ProjectionHead(cfg.get("out_dim", 128), cfg.get("proj_dim", 64), cfg.get("proj_dim", 64)).to(dev)
+    epochs, bs, tau, lam = cfg.get("epochs", 100), cfg.get("batch", 256), cfg.get("tau", 0.5), cfg.get("semi_lambda", 1.0)
+    opt = torch.optim.Adam(list(enc.parameters()) + list(proj.parameters()), lr=cfg.get("lr", 1e-3),
+                           weight_decay=cfg.get("weight_decay", 0.0))
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
+    vm_l = ViewMaker(method, X, y, K, cfg, gen)
+    vm_u = ViewMaker("C1b-noise", X_unl, torch.zeros(len(X_unl), dtype=torch.long, device=dev), 1, cfg, None)
+    loss_kind = METHOD_SPECS[method].get("loss", "ntxent")
+    g = torch.Generator(device="cpu").manual_seed(seed + 1)
+    n, n_l = len(X_unl), len(X)
+    bl = min(bs, n_l)
+    hist = []
+    for ep in range(epochs):
+        enc.train(); proj.train()
+        perm = torch.randperm(n, generator=g).to(dev)
+        tot, nb = 0.0, 0
+        for i in range(0, n - bs + 1, bs):
+            xu = X_unl[perm[i:i + bs]]
+            il = torch.randint(0, n_l, (bl,), generator=g).to(dev)
+            xl, yl = X[il], y[il]
+            with torch.no_grad():
+                u1, u2 = vm_u(xu, None)
+                l1, l2 = vm_l(xl, yl)
+            zu = proj(enc(torch.cat([u1, u2], 0)))
+            zl = proj(enc(torch.cat([l1, l2], 0)))
+            loss = nt_xent(zu[:bs], zu[bs:], tau) + lam * _loss(loss_kind, zl[:bl], zl[bl:], yl, tau)
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            opt.step()
+            tot += loss.item() if (nb % 50 == 0) else 0.0
+            nb += 1
+        sched.step()
+        if ep % max(1, epochs // 10) == 0 or ep == epochs - 1:
+            hist.append({"epoch": ep, "loss_sampled": tot / max(1, math.ceil(nb / 50))})
+            log.info("%s (semi) ep %d loss~%.4f", method, ep, hist[-1]["loss_sampled"])
     enc.eval(); proj.eval()
     return enc, proj, hist
 

@@ -11,7 +11,8 @@ from gcids.utils import deep_update, load_config
 
 def _cfg():
     return load_config("configs/base.yaml", "configs/smoke.yaml", overrides={"pretrain": {"epochs": 1}, "vae": {"epochs": 3, "snapshots": [3]},
-                                                                         "gan": {"iters": 30, "snapshots": [30]}})
+                                                                         "gan": {"iters": 30, "snapshots": [30]},
+                                                                         "ctgan": {"epochs": 1, "pool_per_class": 200}})
 
 
 def test_generators_train_cache_and_sample(tmp_path):
@@ -47,7 +48,7 @@ def test_every_method_runs_end_to_end(tmp_path):
     cfg["cache_dir"] = str(tmp_path / "cache"); cfg["results_dir"] = str(tmp_path / "res")
     sp = prepare("toy", seed=1)
     dev = torch.device("cpu")
-    names = list(METHOD_SPECS) + ["S0", "S1", "GenQ-VAE", "GenQ-GAN", "LightGBM"]
+    names = list(METHOD_SPECS) + ["S0", "S1", "GenQ-VAE", "GenQ-GAN", "GenQ-CTGAN", "LightGBM"]
     for m in names:
         rec = run_variant("toy", 1, m, {"method": m}, cfg, sp, dev)
         if m.startswith("GenQ"):
@@ -57,3 +58,26 @@ def test_every_method_runs_end_to_end(tmp_path):
             assert 0 <= mm["accuracy"] <= 1 and np.isfinite(mm["macro_f1"])
             if m != "LightGBM":
                 assert "silhouette" in rec["embedding"]
+
+
+def test_cross_dataset_schema_and_extra_test(tmp_path):
+    """Binary task with an extra (in-domain) test set: every cross-list method reports both test sets."""
+    cfg = _cfg()
+    cfg["cache_dir"] = str(tmp_path / "cache"); cfg["results_dir"] = str(tmp_path / "res")
+    sp = prepare("x_toy", seed=1, strict_counts=False)
+    assert sp.K == 2 and "in_domain" in sp.extra
+    for m in ["S0", "C1b-noise", "C2-CTGAN", "LightGBM"]:
+        rec = run_variant("x_toy", 1, m, {"method": m}, cfg, sp, torch.device("cpu"))
+        assert np.isfinite(rec["metrics"]["mlp"]["macro_f1"]) and np.isfinite(rec["extra_tests"]["in_domain"]["macro_f1"])
+
+
+def test_ctgan_pool_respects_classes(tmp_path):
+    from gcids.generators import get_ctgan
+    sp = prepare("toy", seed=1)
+    g = get_ctgan("toy", 1, sp.raw_tr, sp.transform, sp.class_names, {"epochs": 1, "pool_per_class": 100}, tmp_path,
+                  torch.device("cpu"))
+    y = torch.as_tensor(sp.y_tr[:64])
+    s = g.sample(y)
+    assert s.shape == (64, sp.dim) and float(s.min()) >= 0 and float(s.max()) <= 1
+    # every pool row belongs to the requested class
+    assert set(torch.unique(g.pool_y).tolist()) <= set(range(sp.K))

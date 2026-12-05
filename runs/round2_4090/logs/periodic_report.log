@@ -1,0 +1,14 @@
+
+[1;34m[2026-11-20 01:40:54] analysis (PREREG.md) on all results so far[0m
+714 records; wrote runs/round2_4090/analysis/numbers_round2.json, report_round2.md, all_runs.csv
+  H1: 2 part(s)
+  H2: 2 part(s)
+  H3: 2 part(s)
+  H4: 4 part(s)
+  H5: 4 part(s)
+  H6: 2 part(s)
+  H7: 0 part(s)  (no data yet)
+  H8: 2 part(s)
+
+[1;34m[2026-11-20 01:41:18] results zip: /home/aibqp/quyen/gc-ids/runs/round2_4090_results_20261120_0141.zip   (send this file)[0m
+  report: /home/aibqp/quyen/gc-ids/runs/round2_4090/analysis/report_round2.md

@@ -1,0 +1,9 @@
+# Full training budget (revision round 2 robustness check). Put LAST in the --config list instead of fast.yaml.
+pretrain: {epochs: 200}
+probe: {probe_epochs: 100}
+supervised: {epochs: 100}
+vae: {epochs: 300, snapshots: [300]}
+gan: {iters: 30000, snapshots: [30000]}
+ctgan: {epochs: 300}
+ddpm: {steps: 100000}
+eval: {n_eval: 20000}

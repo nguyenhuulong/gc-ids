@@ -1,0 +1,3 @@
+# Revision round 2 (reviewer: cross-dataset shift; generators are simple MLPs). Put AFTER fast.yaml.
+# Within-dataset shift on NSL-KDD (KDDTest-21, unseen attack subtypes) is computed for every NSL-KDD run automatically.
+cross_list: [S0, C1, C1b-noise, SupCon, C3-realpair, SCARF, C2-VAE, C2-GAN, C2-CTGAN, LightGBM]

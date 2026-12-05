@@ -13,7 +13,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .utils import config_hash, get_logger
+from .utils import atomic_save, config_hash, get_logger
 
 log = get_logger()
 
@@ -288,10 +288,113 @@ def get_generator(kind: str, dataset: str, seed: int, X: np.ndarray, y: np.ndarr
             model, extra = train_cgan(Xt, yt, K, cfg, seed, snapshots)
     meta = {"cost": st.result(n_params=int(sum(p.numel() for p in model.parameters()))), "history": extra["history"],
             "cfg": cfg, "tag": tag}
-    torch.save({"state": model.state_dict(), "meta": meta, "snapshots": extra.get("snapshots", {})}, path)
+    atomic_save({"state": model.state_dict(), "meta": meta, "snapshots": extra.get("snapshots", {})}, path)
     w = GenWrapper(kind, model, K, X.shape[1], meta)
     w.meta["snapshots_available"] = sorted(extra.get("snapshots", {}))
     if checkpoint is not None:
         w.model.load_state_dict({k: v.to(device) for k, v in extra["snapshots"][checkpoint].items()})
     w.model.eval()
     return w
+
+
+# --------------------------------------------------------------------------------------------------------------
+# CTGAN (Xu et al., 2019): a stronger, table-specific conditional generator (revision round 2)
+# --------------------------------------------------------------------------------------------------------------
+class PoolGen:
+    """Generator interface (``sample(y)``) backed by a per-class pool of CTGAN samples.
+
+    CTGAN works on raw table rows (mode-specific normalisation of numeric columns, conditional vector over discrete
+    columns). It is trained on the raw TRAIN-part rows with the class label as a discrete column; for each class a pool
+    of samples is drawn with the class as the condition and passed through the same train-only preprocessing as the
+    real data. ``sample(y)`` then draws uniformly from the pool of each requested class. A finite pool is used because
+    CTGAN samples are produced through pandas and would be too slow to draw for every mini-batch.
+    """
+
+    kind = "ctgan"
+
+    def __init__(self, pool: torch.Tensor, pool_y: torch.Tensor, K: int, meta: dict, n_par: int):
+        order = torch.argsort(pool_y)
+        self.pool, self.pool_y = pool[order], pool_y[order]
+        self.cnt = torch.bincount(self.pool_y, minlength=K)
+        self.start = torch.cumsum(self.cnt, 0) - self.cnt
+        self.K, self.x_dim, self.meta, self._n_par = K, pool.shape[1], meta, n_par
+
+    @torch.no_grad()
+    def sample(self, y: torch.Tensor) -> torch.Tensor:
+        y = y.to(self.pool.device)
+        cnt = self.cnt[y]
+        if bool((cnt == 0).any()):
+            raise ValueError("CTGAN pool has no samples for a requested class")
+        r = torch.minimum((torch.rand(len(y), device=y.device) * cnt).long(), cnt - 1)
+        return self.pool[self.start[y] + r]
+
+    def n_params(self) -> int:
+        return self._n_par
+
+
+def get_ctgan(dataset: str, seed: int, raw_tr, transform, class_names: list[str], cfg: dict, cache_dir: str | Path,
+              device: torch.device) -> PoolGen:
+    from ctgan import CTGAN
+
+    from .cost import Stage
+
+    cache_dir = Path(cache_dir) / "gen"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    tag = gen_tag("ctgan", cfg)
+    path = cache_dir / f"{dataset}_ctgan_{tag}_{seed}.pt"
+    if path.exists():
+        blob = torch.load(path, map_location=device, weights_only=False)
+        return PoolGen(blob["pool"].to(device), blob["pool_y"].to(device), len(class_names), blob["meta"], blob["n_params"])
+    K = len(class_names)
+    df = raw_tr.copy()
+    disc = [c for c in df.columns if df[c].dtype == object or str(df[c].dtype) in ("category", "string", "str")]
+    if "__y__" not in disc:
+        disc.append("__y__")
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    m = CTGAN(epochs=cfg.get("epochs", 100), batch_size=cfg.get("batch", 500),
+              generator_dim=tuple(cfg.get("gen_dim", (256, 256))), discriminator_dim=tuple(cfg.get("dis_dim", (256, 256))),
+              pac=cfg.get("pac", 10), enable_gpu=device.type == "cuda", verbose=False)
+    m.set_random_state(seed)
+    log.info("training CTGAN for %s seed %d (tag %s, %d rows, discrete %s)", dataset, seed, tag, len(df), disc)
+    st = Stage("generator_train")
+    with st:
+        m.fit(df, discrete_columns=disc)
+    n_par = int(sum(p.numel() for p in m._generator.parameters()))
+    cost = st.result(n_params=n_par)
+    per = int(cfg.get("pool_per_class", 10000))
+    st = Stage("generator_pool")
+    xs, ys, counts, fallback = [], [], {}, []
+    present = set(df["__y__"].unique())
+    max_tries = int(cfg.get("max_tries", 10))
+    with st:
+        for k, name in enumerate(class_names):
+            if name not in present:
+                continue
+            got, tries = [], 0
+            # CTGAN's conditional vector does not force the generated label column: keep only rows whose generated
+            # label equals the condition, and draw again (up to max_tries) until the pool is full
+            while sum(len(g) for g in got) < per and tries < max_tries:
+                s = m.sample(per, condition_column="__y__", condition_value=name)
+                got.append(s[s["__y__"] == name])
+                tries += 1
+            s = pd_concat(got).iloc[:per]
+            if len(s) == 0:
+                # no matching sample at all (very rare labelled class): fall back to the class's real labelled rows,
+                # recorded in meta["pool_fallback"] and reported
+                s = df[df["__y__"] == name]
+                fallback.append(name)
+            counts[name] = int(len(s))
+            xs.append(transform(s))
+            ys.append(np.full(len(s), k, dtype=np.int64))
+    pool = torch.as_tensor(np.concatenate(xs), device=device)
+    pool_y = torch.as_tensor(np.concatenate(ys), device=device)
+    meta = {"cost": cost, "pool_cost": st.result(), "cfg": cfg, "tag": tag, "pool_counts": counts, "history": [],
+            "pool_fallback": fallback}
+    atomic_save({"pool": pool.cpu(), "pool_y": pool_y.cpu(), "meta": meta, "n_params": n_par}, path)
+    return PoolGen(pool, pool_y, K, meta, n_par)
+
+
+def pd_concat(frames):
+    import pandas as pd
+    return pd.concat(frames, ignore_index=True)

@@ -1,0 +1,6 @@
+started 2 workers; logs in runs/smoke/logs; stop cleanly with: touch runs/smoke/STOP
+main                        16 /    16 done (100.0%)
+scarce                      12 /    12 done (100.0%)
+sweep                        2 /     2 done (100.0%)
+running chunks: []
+no STOP file
